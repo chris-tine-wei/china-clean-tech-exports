@@ -4,23 +4,119 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>The Pull: Why Europe Can't Stop Buying Chinese Batteries</title>
-  <meta name="description" content="Part 2 of China's Clean Tech Exports: why Europe is the world's biggest buyer of Chinese batteries and EVs. A grid on sun and wind needs storage. Built on Ember data." />
+  <meta name="description" content="Europe taxed Chinese electric cars at up to 35% and left the batteries at 1%. Part 2 of China's Clean Tech Exports, on Ember data: why a grid built on sun and wind runs on Chinese storage." />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="The Pull: Why Europe Can't Stop Buying Chinese Batteries" />
-  <meta property="og:description" content="Wind and solar just passed fossil fuels across the EU. A grid on sun and wind needs storage, and that is the pull behind China's clean-tech exports." />
+  <meta property="og:description" content="The sun sets and the wind drops, so the power has to be stored. Almost all of Europe's batteries are Chinese, and unlike the cars they arrive at a 1% tariff." />
   <meta property="og:url" content="https://chris-tine-wei.github.io/china-clean-tech-exports/demand.html" />
-  <meta property="og:image" content="https://chris-tine-wei.github.io/china-clean-tech-exports/og-image.png" />
+  <meta property="og:image" content="https://chris-tine-wei.github.io/china-clean-tech-exports/cover-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="The Pull: Why Europe Can't Stop Buying Chinese Batteries" />
   <meta name="twitter:description" content="Part 2 of China's Clean Tech Exports, built on Ember data." />
 
+  <link rel="canonical" href="https://chris-tine-wei.github.io/china-clean-tech-exports/demand.html" />
+
+  <!-- Favicon. The .ico carries 16 and 32 for browsers that ignore SVG; the SVG is
+       what modern browsers actually draw, so the tab stays crisp on retina. -->
+  <link rel="icon" href="favicon.ico" sizes="32x32" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#060b16" />
+
+  <!-- Structured data. One @graph so the article, its dataset, the series and the
+       author cross-reference by @id instead of repeating themselves. Every claim
+       here must stay true to the page; stale schema is worse than none. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#christine",
+        "name": "Christine Peng",
+        "jobTitle": "Geospatial and data visualization designer",
+        "url": "https://www.linkedin.com/in/christine-peng/",
+        "sameAs": ["https://www.linkedin.com/in/christine-peng/"]
+      },
+      {
+        "@type": "CreativeWorkSeries",
+        "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#series",
+        "name": "China's Clean Tech Exports",
+        "description": "A two-part interactive data story on China's clean-technology exports and the demand pulling them into Europe.",
+        "author": { "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#christine" },
+        "numberOfItems": 2
+      },
+      {
+        "@type": "AnalysisNewsArticle",
+        "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/demand.html#article",
+        "isPartOf": { "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#series" },
+        "position": 2,
+        "headline": "The Pull: Why Europe Can't Stop Buying Chinese Batteries",
+        "alternativeHeadline": "Europe taxed Chinese cars at 35%. Chinese batteries pay 1%.",
+        "description": "Wind and solar just passed fossil fuels across the EU. A grid on sun and wind needs storage, and that storage is Chinese. Europe put duties of up to 35.3% on Chinese electric cars and just over 1% on the batteries. Built on Ember data.",
+        "image": "https://chris-tine-wei.github.io/china-clean-tech-exports/cover-image.png",
+        "datePublished": "2026-07-09",
+        "dateModified": "2026-08-14",
+        "inLanguage": "en",
+        "author": { "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#christine" },
+        "publisher": { "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#christine" },
+        "mainEntityOfPage": "https://chris-tine-wei.github.io/china-clean-tech-exports/demand.html",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "keywords": ["clean technology", "battery storage", "electricity grid", "trade policy", "tariffs", "European Union", "China", "energy transition", "data visualization"],
+        "about": [
+          { "@type": "Thing", "name": "Grid-scale battery storage" },
+          { "@type": "Thing", "name": "Trade tariffs" },
+          { "@type": "Place", "name": "European Union" },
+          { "@type": "Place", "name": "China" }
+        ],
+        "citation": [
+          { "@type": "CreativeWork", "name": "Ember: European Electricity Review 2026", "url": "https://ember-energy.org/latest-insights/european-electricity-review-2026/" },
+          { "@type": "CreativeWork", "name": "Ember: China Cleantech Export Data", "url": "https://ember-energy.org/data/china-cleantech-export-data/" },
+          { "@type": "CreativeWork", "name": "Transport & Environment: Batteries, the next frontier in trade defence", "url": "https://www.transportenvironment.org/articles/batteries-the-next-frontier-in-trade-defence" }
+        ]
+      },
+      {
+        "@type": "Dataset",
+        "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/demand.html#dataset",
+        "name": "China battery exports to Europe, monthly",
+        "description": "Monthly Chinese battery export value by European destination, January 2025 to June 2026, used for the country explorer and the March 2026 chart.",
+        "url": "https://chris-tine-wei.github.io/china-clean-tech-exports/demand.html",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "isAccessibleForFree": true,
+        "temporalCoverage": "2025-01/2026-06",
+        "spatialCoverage": { "@type": "Place", "name": "Europe" },
+        "creator": { "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#christine" },
+        "variableMeasured": [
+          { "@type": "PropertyValue", "name": "Battery export value", "unitText": "USD" },
+          { "@type": "PropertyValue", "name": "Destination country" }
+        ],
+        "distribution": {
+          "@type": "DataDownload",
+          "encodingFormat": "application/json",
+          "contentUrl": "https://chris-tine-wei.github.io/china-clean-tech-exports/data/eu-country-cards.json"
+        },
+        "citation": [
+          { "@type": "CreativeWork", "name": "Ember: China Cleantech Export Data", "url": "https://ember-energy.org/data/china-cleantech-export-data/" }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Part 1 · The Flow", "item": "https://chris-tine-wei.github.io/china-clean-tech-exports/" },
+          { "@type": "ListItem", "position": 2, "name": "Part 2 · The Pull" }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://api.mapbox.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700&display=swap" rel="stylesheet" />
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.css" rel="stylesheet" />
   <link href="style.css" rel="stylesheet" />
 </head>
@@ -29,6 +125,7 @@
   <canvas id="d-stars" class="d-stars" aria-hidden="true"></canvas>
   <div class="d-aurora" aria-hidden="true"></div>
 
+  <div class="top-scrim" aria-hidden="true"></div>
   <div class="titlebar">
     <a class="titlebar-back" href="index.html">&larr; Part 1</a>
     <b>The Pull</b> <span class="titlebar-sub">&nbsp;·&nbsp; Part 2 of 2</span>
@@ -39,9 +136,14 @@
     <div id="map" role="img" aria-label="Globe zoomed to Europe with glowing arcs showing China's battery exports to European countries. Click a country point to open its detail."></div>
     <div id="map-tooltip" aria-hidden="true"></div>
     <div class="d-hero-copy">
-      <p class="d-eyebrow">Part 2 · The Pull</p>
-      <h1>Europe banned Russian gas.<br/>It runs on <span class="glow">Chinese batteries</span> instead.</h1>
-      <p class="d-standfirst">Wind and solar just passed fossil fuels on Europe's grid. A grid that runs on sun and wind needs a way to store power for later. That is why Europe buys so many batteries. <b>Click a country</b> to see how much it buys.</p>
+      <!-- Eyebrow removed after the slop audit: "Part 2 · The Pull" duplicated the
+           fixed titlebar 80px above it, and a tracked-caps label over an oversized
+           headline is the default AI-SaaS hero shape. The titlebar is the breadcrumb. -->
+      <!-- The thesis is the headline now, not the reveal. The old hero claimed Europe
+           runs on Chinese batteries "instead" of Russian gas, which the page never
+           demonstrated. This claim is the one the data actually supports. -->
+      <h1>Europe taxed Chinese cars at 35%.<br/>Chinese batteries pay <span class="glow">1%</span>.</h1>
+      <p class="d-standfirst">Europe is quitting Russian gas and building wind and solar instead. But the sun sets and the wind drops, so the power has to be stored, and storage means batteries. Almost all of them are made in China. <b><span class="verb-click">Click</span><span class="verb-tap">Tap</span> a country</b> to see how much it buys.</p>
       <div class="scroll-cue">Scroll<span>&darr;</span></div>
     </div>
     <div class="d-hero-hint" aria-hidden="true">
@@ -52,22 +154,16 @@
 
   <article class="demand">
 
-    <!-- 2 · THE BUYERS (right after the map) -->
-    <section class="d-section d-reveal">
-      <p class="d-kicker">Who's buying</p>
-      <h2>The nine biggest buyers</h2>
-      <p class="d-lede">These nine countries buy the most Chinese batteries in Europe. Each one is cleaning up its power grid in its own way. Click a country here, or on the globe above, to see the numbers.</p>
-      <div id="ex-grid" class="ex-grid" aria-label="European battery buyers, ranked by Chinese battery imports"></div>
-    </section>
-
-    <!-- 3 · WHY THEY BUY (the day chart) -->
+    <!-- 2 · WHY THEY BUY (the day chart) -->
     <section class="d-section d-reveal">
       <p class="d-kicker">The reason</p>
       <h2>Why Europe needs the batteries</h2>
       <p class="d-lede">Solar is strongest at noon. People use the most power in the evening. Batteries store the extra midday sun and give it back after dark, so gas plants can stay off. <strong>Drag through one day</strong> to watch it happen.</p>
 
-      <div id="daygrid" class="daygrid">
-        <span class="dg-tag">Example day</span>
+      <!-- diagram, not a chart: see .daygrid.dg-diagram in style.css. A reader forgives
+           an explanation that looks like an explanation; what costs trust is a diagram
+           dressed as a data chart that then admits it isn't one. -->
+      <div id="daygrid" class="daygrid dg-diagram">
         <div class="dg-stage">
           <canvas id="dg-canvas" role="img" aria-label="A simple picture of one clear day on the EU grid. Solar peaks at midday. Power use peaks in the evening. A battery charges from the extra midday sun and gives it back at night."></canvas>
           <div class="dg-gauge" aria-hidden="true">
@@ -87,32 +183,57 @@
       </div>
     </section>
 
-    <!-- 4 · THE CLOSE -->
-    <section class="d-section d-reveal d-close">
-      <p class="d-kicker">The bigger picture</p>
-      <h2>One dependence traded for another</h2>
-      <p>For years, Europe's biggest energy weakness was Russian gas. In late 2025 the EU agreed to cut it off by 2027. The replacement is a grid built on wind, solar, and batteries. A lot of that hardware comes from one place: China.</p>
-      <p>The trade shows it. Europe put tariffs of <span class="stat">up to 35%</span> on Chinese electric cars. But the batteries that run its grid come in with no such tax, and those imports jumped about <span class="stat">51%</span> in 2025. It is a new kind of dependence. Cheaper, cleaner, spread across millions of cells. But a dependence all the same.</p>
-      <div class="hire">
-        <p class="hire-lead">Work with me</p>
-        <h3 class="hire-headline">Turn complexity into clarity.</h3>
-        <p class="hire-copy">I help organizations transform complex environmental and spatial data into maps and interactive stories that inform decisions, secure support, and inspire action.</p>
-        <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="hire-form">
-          <input type="hidden" name="form-name" value="contact" />
-          <p class="hf-hp"><label>Leave this empty: <input name="bot-field" /></label></p>
-          <div class="hf-row">
-            <input type="text" name="name" placeholder="Your name" required />
-            <input type="email" name="email" placeholder="Your email" required />
-          </div>
-          <textarea name="message" rows="3" placeholder="Tell me about your project" required></textarea>
-          <button type="submit" class="cta cta-primary hf-send">Let's build something meaningful &rarr;</button>
-        </form>
-        <p class="hire-alt">or <a href="https://www.linkedin.com/in/christine-peng/" target="_blank" rel="noopener">connect on LinkedIn</a></p>
+    <!-- 3 · THE BUYERS -->
+    <section class="d-section d-reveal">
+      <p class="d-kicker">Who's buying</p>
+      <h2>The nine biggest buyers</h2>
+      <p class="d-lede">These nine countries buy the most Chinese batteries in Europe. Each one is cleaning up its power grid in its own way. Click a country here, or on the globe above, to see the numbers.</p>
+      <div id="ex-grid" class="ex-grid" aria-label="European battery buyers, ranked by Chinese battery imports"></div>
+    </section>
+
+    <!-- 4 · ONE MONTH (the hinge back to Part 1) -->
+    <section class="d-section d-reveal">
+      <p class="d-kicker">One month</p>
+      <h2>March 2026, on two continents at once</h2>
+      <p class="d-lede">Europe's biggest month for Chinese batteries was March 2026: <span class="stat">$4.3B</span>, up 36% on February and the highest month on record. Three months later it still is. It is the same month Africa tripled its solar imports in <a href="index.html">Part 1</a>, and it has the same cause. On January 9, China announced it was pulling its export tax rebates on both solar and battery products. Solar lost all 9% on April 1. Batteries were cut from 9% to 6% that day, and lose the rest on <span class="keyterm">January 1, 2027</span>.<a class="cite" href="https://solarquarter.com/2026/01/10/china-ends-solar-export-tax-rebates-sets-phase-out-timeline-for-battery-incentives/" target="_blank" rel="noopener" aria-label="Source: SolarQuarter, China ends solar export tax rebates and sets a phase-out timeline for battery incentives">1</a> Buyers everywhere pulled their orders forward.</p>
+      <p class="d-lede">Which means this chart has a sequel. The batteries still have a deadline coming, and it lands at the end of this year.</p>
+
+      <div class="daygrid">
+        <span class="dg-tag dg-tag-left">Europe &middot; monthly</span>
+        <div class="dg-stage">
+          <canvas id="eb-canvas" role="img" aria-label="Line chart of China's monthly battery exports to Europe, January 2025 to June 2026. The line rises from about 2.2 billion dollars to a record 4.3 billion dollars in March 2026, then settles between 3.6 and 3.9 billion through June."></canvas>
+        </div>
+        <p class="dg-caption">Chinese battery exports to Europe, US$ per month. March 2026 is the highest month in Ember's series, which starts in 2018. Data: <a href="https://ember-energy.org/data/china-cleantech-export-data/" target="_blank" rel="noopener">Ember, China Cleantech Export Data</a>.</p>
       </div>
+    </section>
+
+    <!-- 5 · THE CLOSE (the verdict on the hero's claim, not a reveal) -->
+    <section class="d-section d-reveal d-close">
+      <p class="d-kicker">The verdict</p>
+      <h2>One dependence traded for another</h2>
+      <p>For years Europe's biggest energy weakness was Russian gas. In January 2026 the EU gave final approval to a stepwise ban.<a class="cite" href="https://www.consilium.europa.eu/en/press/press-releases/2026/01/26/russian-gas-imports-council-gives-final-greenlight-to-a-stepwise-ban/" target="_blank" rel="noopener" aria-label="Source: Council of the EU, final green light to a stepwise ban on Russian gas imports">2</a> The replacement is a grid built on wind, solar and batteries, and a lot of that hardware comes from one place.</p>
+      <p>Both flows grew last year. Chinese electric-car imports into the EU rose <span class="stat">15%</span>. Batteries rose <span class="stat">41%</span>, nearly three times faster, and over the past twelve months they are up nearly <span class="stat">50%</span>. The cars got a two-year trade fight and countervailing duties of up to <span class="stat">35.3%</span>.<a class="cite" href="https://www.transportenvironment.org/articles/are-the-ev-tariffs-working-western-carmakers-shifted-production-to-eu-but-chinese-brands-continue-to-grow-analysis" target="_blank" rel="noopener" aria-label="Source: Transport and Environment, are the EV tariffs working">3</a> The batteries pay the standard import duty of <span class="stat">just over 1%</span>, the lowest battery tariff in the world.<a class="cite" href="https://www.transportenvironment.org/articles/batteries-the-next-frontier-in-trade-defence" target="_blank" rel="noopener" aria-label="Source: Transport and Environment, batteries the next frontier in trade defence">4</a> A cell in a shipping container is not a symbol the way a car in a showroom is.</p>
+      <p>It is a new kind of dependence. Cheaper, cleaner, spread across millions of cells. But a dependence all the same.</p>
+
+      <details class="in-method">
+        <summary>How the growth figures are calculated</summary>
+        <p class="dg-caption">
+          Summed from Ember's China Cleantech Export Data, monthly values in US$, by destination.
+          The <b>15%</b> and <b>41%</b> figures compare calendar 2025 with calendar 2024 across the EU-27.
+          The <b>50%</b> figure is a trailing twelve months (July 2025 to June 2026) against the twelve
+          before it, for Europe as a whole rather than the EU-27, which is why it runs higher than the
+          calendar-year number. Ember's August 2026 release, data through June 2026.
+        </p>
+        <p class="dg-caption">
+          Dollar values, not units or gigawatt-hours. Chinese carmakers also began assembling inside
+          Europe over this period, so falling import value and falling market share are not the same
+          thing, and neither is measured here.
+        </p>
+      </details>
 
       <div class="cta-row">
         <a class="cta cta-secondary" href="index.html">&larr; Back to Part 1: The Flow</a>
-        <a class="cta cta-secondary" href="https://ember-energy.org/latest-insights/european-electricity-review-2026/" target="_blank" rel="noopener">Read the Ember review &rarr;</a>
+        <a class="cta cta-primary" href="https://ember-energy.org/latest-insights/european-electricity-review-2026/" target="_blank" rel="noopener">Read the Ember review &rarr;</a>
       </div>
       <p class="d-fineprint">Sources: <a href="https://ember-energy.org/latest-insights/european-electricity-review-2026/" target="_blank" rel="noopener">Ember, European Electricity Review 2026</a>; <a href="https://ember-energy.org/data/china-cleantech-export-data/" target="_blank" rel="noopener">Ember, China Cleantech Export Data</a> (import values); European Commission (EV tariffs). CC-BY-4.0.</p>
       <p class="byline">By <a href="https://www.linkedin.com/in/christine-peng/" target="_blank" rel="noopener">Christine Peng</a> &nbsp;·&nbsp; built with Mapbox GL and vanilla JS</p>

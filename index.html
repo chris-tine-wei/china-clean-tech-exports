@@ -3,38 +3,142 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>China's Clean Tech Exports — a flow map</title>
-  <meta name="description" content="An interactive flow map of China's clean-tech exports, built on Ember data: the 2026 Africa solar surge, the Gulf slowdown, and the shift to batteries and EVs." />
+  <title>China's Clean Tech Exports: a flow map</title>
+  <meta name="description" content="One Chinese tax deadline moved the world's solar trade in a single month. An interactive flow map on Ember data: Africa tripled, the Gulf fell, and only one region went the other way." />
+
+  <link rel="canonical" href="https://chris-tine-wei.github.io/china-clean-tech-exports/" />
+
+  <!-- Favicon. The .ico carries 16 and 32 for browsers that ignore SVG; the SVG is
+       what modern browsers actually draw, so the tab stays crisp on retina. -->
+  <link rel="icon" href="favicon.ico" sizes="32x32" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#060b16" />
+
+  <!-- Structured data. Shares @id nodes with demand.html so search engines read
+       the two pages as one series by the same author. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#christine",
+        "name": "Christine Peng",
+        "jobTitle": "Geospatial and data visualization designer",
+        "url": "https://www.linkedin.com/in/christine-peng/",
+        "sameAs": ["https://www.linkedin.com/in/christine-peng/"]
+      },
+      {
+        "@type": "CreativeWorkSeries",
+        "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#series",
+        "name": "China's Clean Tech Exports",
+        "description": "A two-part interactive data story on China's clean-technology exports and the demand pulling them into Europe.",
+        "author": { "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#christine" },
+        "numberOfItems": 2
+      },
+      {
+        "@type": "AnalysisNewsArticle",
+        "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#article",
+        "isPartOf": { "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#series" },
+        "position": 1,
+        "headline": "China's Clean Tech Exports: a flow map",
+        "description": "One Chinese tax deadline moved the world's solar trade in a single month. An interactive flow map on Ember data: Africa tripled, the Gulf fell, and only one region went the other way.",
+        "image": "https://chris-tine-wei.github.io/china-clean-tech-exports/cover-image.png",
+        "datePublished": "2026-06-17",
+        "dateModified": "2026-08-14",
+        "inLanguage": "en",
+        "author": { "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#christine" },
+        "publisher": { "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#christine" },
+        "mainEntityOfPage": "https://chris-tine-wei.github.io/china-clean-tech-exports/",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "keywords": ["solar exports", "clean technology", "trade data", "China", "Africa", "energy transition", "scrollytelling", "data visualization"],
+        "about": [
+          { "@type": "Thing", "name": "Solar photovoltaic exports" },
+          { "@type": "Thing", "name": "Clean technology trade" },
+          { "@type": "Place", "name": "China" }
+        ],
+        "citation": {
+          "@type": "CreativeWork",
+          "name": "Ember: China Cleantech Export Data",
+          "url": "https://ember-energy.org/data/china-cleantech-export-data/"
+        }
+      },
+      {
+        "@type": "Dataset",
+        "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#dataset",
+        "name": "China clean-technology monthly export flows",
+        "description": "Monthly export values by destination and technology category (solar PV, batteries, electric vehicles, wind and grid equipment), reshaped into flow-map form.",
+        "url": "https://chris-tine-wei.github.io/china-clean-tech-exports/",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "isAccessibleForFree": true,
+        "spatialCoverage": { "@type": "Place", "name": "Global" },
+        "creator": { "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#christine" },
+        "variableMeasured": [
+          { "@type": "PropertyValue", "name": "Export value", "unitText": "USD" },
+          { "@type": "PropertyValue", "name": "Technology category" },
+          { "@type": "PropertyValue", "name": "Destination country" }
+        ],
+        "citation": {
+          "@type": "CreativeWork",
+          "name": "Ember: China Cleantech Export Data",
+          "url": "https://ember-energy.org/data/china-cleantech-export-data/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Part 1 · The Flow", "item": "https://chris-tine-wei.github.io/china-clean-tech-exports/" },
+          { "@type": "ListItem", "position": 2, "name": "Part 2 · The Pull", "item": "https://chris-tine-wei.github.io/china-clean-tech-exports/demand.html" }
+        ]
+      }
+    ]
+  }
+  </script>
 
   <!-- Social share (Open Graph + Twitter) -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="China's Clean Tech Exports — a flow map" />
-  <meta property="og:description" content="How China's clean-tech exports redrew the map in 2026: the Africa solar surge, the Strait of Hormuz slowdown, and the shift from panels to batteries and EVs." />
+  <meta property="og:title" content="China's Clean Tech Exports: a flow map" />
+  <meta property="og:description" content="In March 2026 a Chinese tax deadline pulled a year of solar shipments forward across the whole world. Africa tripled. The Gulf, with a war in its shipping lane, was the only region that fell." />
   <meta property="og:url" content="https://chris-tine-wei.github.io/china-clean-tech-exports/" />
-  <meta property="og:image" content="https://chris-tine-wei.github.io/china-clean-tech-exports/og-image.png" />
+  <meta property="og:image" content="https://chris-tine-wei.github.io/china-clean-tech-exports/cover-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="China's Clean Tech Exports — a flow map" />
-  <meta name="twitter:description" content="An interactive flow map of China's clean-tech exports, built on Ember data." />
-  <meta name="twitter:image" content="https://chris-tine-wei.github.io/china-clean-tech-exports/og-image.png" />
+  <meta name="twitter:title" content="China's Clean Tech Exports: a flow map" />
+  <meta name="twitter:description" content="An interactive flow map of China's solar exports, built on Ember data through June 2026." />
+  <meta name="twitter:image" content="https://chris-tine-wei.github.io/china-clean-tech-exports/cover-image.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://api.mapbox.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700&display=swap" rel="stylesheet" />
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.css" rel="stylesheet" />
   <link href="style.css" rel="stylesheet" />
 </head>
 <body>
   <script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('cine');}catch(e){}</script>
   <div id="map" role="img" aria-label="Dark globe with glowing teal arcs showing China's solar exports reaching countries around the world."></div>
+
+  <!-- Shown only if Mapbox fails to load (no WebGL, blocked CDN, dead token, slow
+       connection). Keeps a slow or restricted browser from seeing a blank frame:
+       the charts and the full six-chapter narrative still work without the globe. -->
+  <div id="map-fallback" hidden>
+    <div class="mf-inner">
+      <p class="mf-title">The interactive globe didn&rsquo;t load</p>
+      <p class="mf-note">Your browser blocked or couldn&rsquo;t reach the map service. The charts and the full story below still work, so scroll on.</p>
+    </div>
+  </div>
+
   <div class="vignette"></div>
   <div id="cinematic" aria-hidden="true"></div>
 
+  <div class="top-scrim" aria-hidden="true"></div>
   <div class="titlebar"><b>China's Clean Tech Exports</b> <span class="titlebar-sub">&nbsp;·&nbsp; Part 1 · The Flow</span> <a class="titlebar-next" href="demand.html">Part 2 &rarr;</a></div>
 
-  <div id="tech-toggle" role="group" aria-label="Choose which clean-tech export the map shows">
+  <!-- hidden-at-intro: a five-way filter on the opening screen is complexity offered
+       before the reader knows why solar matters. app.js reveals it at step 1. -->
+  <div id="tech-toggle" class="hidden-at-intro" role="group" aria-label="Choose which clean-tech export the map shows">
     <span class="tt-label">Map:</span>
     <button class="tech-pill active" type="button" data-tech="solar" aria-pressed="true">Solar</button>
     <button class="tech-pill" type="button" data-tech="ev" aria-pressed="false">EV</button>
@@ -49,9 +153,15 @@
   </div>
   <div id="tooltip" aria-hidden="true"></div>
 
+  <!-- Anchored to Africa's weighted centroid by app.js and shown only on the March
+       frame. The globe shows that arcs got brighter; this says by how much. -->
+  <div id="spike-badge" aria-hidden="true">
+    <span class="sb-x"></span>
+    <span class="sb-lab">World solar exports<br/>Feb to Mar 2026</span>
+  </div>
+
   <div id="tl-stamp" aria-hidden="true">
     <div class="tl-stamp-month">Jan 2025</div>
-    <div class="tl-stamp-note">Africa solar +230% in a month</div>
   </div>
 
   <div id="timeline" aria-hidden="true">
@@ -60,12 +170,6 @@
       <canvas id="tl-canvas" role="img" aria-label="Monthly solar export trend; drag to scrub through the months"></canvas>
       <div class="tl-years"><span>2025</span><span>2026</span></div>
     </div>
-  </div>
-
-  <div id="hold" aria-hidden="true">
-    <span class="hold-label">Watch the 16 months play out — March 2026 is coming</span>
-    <div class="hold-bar"><i id="hold-fill"></i></div>
-    <button id="hold-skip" type="button">Skip &darr;</button>
   </div>
 
   <nav class="progress" id="progress" aria-label="Story progress">
@@ -80,24 +184,28 @@
   <div class="legend" id="legend">
     <div class="lg-eyebrow">How to read this</div>
     <div class="lg-title">Each arc is one country's Chinese solar</div>
+    <!-- Bars are labelled in US$ because US$ is what sizes the arcs. The GW
+         conversion stays in the note: useful context, but it is not the encoding. -->
     <div class="bars">
-      <span class="bar"><i style="height:8px"></i><b>~1 GW</b></span>
-      <span class="bar"><i style="height:15px"></i><b>~5 GW</b></span>
-      <span class="bar"><i style="height:22px"></i><b>~15 GW</b></span>
-      <span class="bar"><i style="height:26px"></i><b>30+ GW</b></span>
+      <span class="bar"><i style="height:8px"></i><b>$100M</b></span>
+      <span class="bar"><i style="height:15px"></i><b>$500M</b></span>
+      <span class="bar"><i style="height:22px"></i><b>$1.5B</b></span>
+      <span class="bar"><i style="height:26px"></i><b>$3B+</b></span>
     </div>
-    <div class="lg-note">Thicker, brighter arcs carry more US$ of Chinese solar. Gigawatts (GW) &asymp; energy, at ~$0.10 per watt. Last 12 months.</div>
+    <div class="lg-note">Thicker, brighter arcs carry more US$ of Chinese solar, over the last 12 months. At roughly $0.10 per watt, $100M is about 1 GW of panels.</div>
   </div>
 
+  <!-- Attribution only. The units and the GW assumption used to be repeated here and
+       in the legend note directly above; the legend is where they belong, next to the
+       bars they describe. One line means this no longer needs a panel of its own. -->
   <div class="source">
-    Data: <a href="https://ember-energy.org/data/china-cleantech-export-data/" target="_blank" rel="noopener">Ember — China Cleantech Export Data</a> (CC-BY-4.0).
-    Values in US$; GW figures are estimates at ~$0.10/W.
+    Data: <a href="https://ember-energy.org/data/china-cleantech-export-data/" target="_blank" rel="noopener">Ember</a> &middot; CC-BY-4.0
   </div>
 
   <div id="scrolly">
     <section class="intro">
-      <h1>China makes most of<br/>the world's <span class="glow">solar panels</span></h1>
-      <p class="standfirst">Every month, millions of them ship out across the globe. Watch where they went in 2026 — and the single month that redrew the map.</p>
+      <h1>Africa <span class="glow">tripled</span> its<br/>solar imports<br/>in a single month</h1>
+      <p class="standfirst">Nearly all of them came from China, which makes four in five of the world's panels. In March 2026 the map of who buys them redrew itself. Africa surged. The Gulf went quiet.</p>
       <p class="byline">By <a href="https://www.linkedin.com/in/christine-peng/" target="_blank" rel="noopener">Christine Peng</a> &nbsp;·&nbsp; mapping the energy transition</p>
       <div class="scroll-cue">Scroll to begin<span>↓</span></div>
     </section>
@@ -107,9 +215,9 @@
       <div class="step" data-step="0">
         <div class="card">
           <p class="eyebrow">The fact</p>
-          <h2>One country, most of the panels</h2>
-          <p class="bignum"><span class="bignum-fig">80%</span><span class="bignum-cap">of the world's solar panels are made in China</span></p>
-          <p>Every glowing arc here is one country buying them. No rival shows up — the lines all start in the same place.</p>
+          <h2>Every arc starts in the same place</h2>
+          <p class="bignum"><span class="bignum-fig">80%</span><span class="bignum-cap">of the world's solar manufacturing capacity sits in China</span></p>
+          <p>There is no second source on this map. So when China's export flows move, the whole picture moves with them. That is exactly what happened next.</p>
         </div>
       </div>
 
@@ -118,11 +226,11 @@
         <div class="card card-hero">
           <p class="eyebrow">The spike</p>
           <h2>Then, in one month, Africa tripled</h2>
-          <p>In <span class="stat">March 2026</span>, China's solar exports to Africa hit <span class="stat">$685M</span> — more than triple the month before. Nothing leads up to it. The line just jumps.</p>
+          <p>In <span class="keyterm">March 2026</span>, China's solar exports to Africa hit <span class="stat">$685M</span>, more than triple the month before. Nothing leads up to it. The line just jumps, and then falls back almost as fast.</p>
           <div class="chartwrap chartwrap-hero">
             <div class="chart-title">China's solar exports to Africa</div>
             <div class="chart-units">US$ millions shipped per month</div>
-            <canvas id="hero-chart" role="img" aria-label="Large line chart of China's monthly solar exports to Africa, January 2025 to April 2026, rising gradually around 150 to 250 million dollars then spiking to 685 million dollars in March 2026."></canvas>
+            <canvas id="hero-chart" role="img" aria-label="Large line chart of China's monthly solar exports to Africa, January 2025 to June 2026, rising gradually around 150 to 250 million dollars, spiking to 685 million dollars in March 2026, then falling back to about 234 million by May."></canvas>
           </div>
         </div>
       </div>
@@ -132,9 +240,10 @@
         <div class="card">
           <p class="eyebrow">Why it happened</p>
           <h2>Two things lit the fuse</h2>
-          <p>A war in the Middle East sent fuel prices soaring. Countries that import their energy raced to build solar instead.</p>
-          <p>And China's <span class="stat">9% tax break</span> on solar exports was ending <span class="stat">April 1</span> — so buyers rushed to beat the deadline.</p>
-          <p>The surge was led by <span class="stat">Nigeria</span>, <span class="stat">Kenya</span> and <span class="stat">Ethiopia</span>, each taking close to a gigawatt of panels in a single month.</p>
+          <p>On <span class="keyterm">January 9</span>, China announced its <span class="stat">9% tax rebate</span> on solar exports would end <span class="keyterm">April 1</span>. Analysts expected exporters to pull shipments forward to beat it.<a class="cite" href="https://www.pv-magazine.com/2026/01/09/china-to-abolish-solar-export-tax-rebates-from-april/" target="_blank" rel="noopener" aria-label="Source: pv magazine, China to abolish solar export tax rebates from April">1</a> March is exactly where that pull-forward lands, and the months since confirm it: once the deadline passed, Africa's imports fell back to <span class="stat">$234M</span> by May, close to where they started.</p>
+          <p>The second factor is harder to pin down. Iran closed the <span class="keyterm">Strait of Hormuz</span> on February 28 and oil broke $100 a barrel, which gives import-dependent countries reason to move faster on solar.<a class="cite" href="https://www.fortune.com/2026/03/01/oil-prices-tanker-traffic-strait-of-hormuz-iran-attacks-us-israel-irgc-warning" target="_blank" rel="noopener" aria-label="Source: Fortune, oil prices and tanker traffic in the Strait of Hormuz">2</a> But one month between a shipping crisis and a tripling of orders is tight, so read this as a <em>likely accelerant, not a proven cause</em>.</p>
+          <p>What the data does show: the surge was led by <span class="keyterm">Nigeria</span>, <span class="keyterm">Kenya</span> and <span class="keyterm">Ethiopia</span>, each taking close to a gigawatt of panels in a single month.</p>
+          <p class="clarifier"><strong>Africa was not alone.</strong> The whole world more than doubled that March, which is exactly what a tax deadline produces. Africa tripled and Latin America nearly quadrupled. Only one region fell, and it is the one with a war in its shipping lane.</p>
         </div>
       </div>
 
@@ -143,12 +252,14 @@
         <div class="card">
           <p class="eyebrow">Gulf Goes Dark</p>
           <h2>As Africa lit up, the Gulf went dark</h2>
-          <p>Middle East solar imports fell from a <span class="stat">$286M</span> peak to <span class="stat">$93M</span> in seven months.</p>
-          <p>The drop tracks the <span class="stat">Strait of Hormuz</span> shutdown in early 2026, when Gulf shipping seized up and cargoes were rerouted.</p>
+          <p>Middle East solar imports fell from a <span class="stat">$286M</span> peak in September 2025 to <span class="stat">$93M</span> in April 2026.</p>
+          <p>The slide began months before the <span class="keyterm">Strait of Hormuz</span> closed. The steepest part did not: Gulf imports were still at $185M in February, then halved over the two months after Iran shut the strait on <span class="keyterm">February 28</span>.<a class="cite" href="https://www.fortune.com/2026/03/01/oil-prices-tanker-traffic-strait-of-hormuz-iran-attacks-us-israel-irgc-warning" target="_blank" rel="noopener" aria-label="Source: Fortune, oil prices and tanker traffic in the Strait of Hormuz">2</a></p>
+          <p>Then it went the other way. A ceasefire on <span class="keyterm">June 17</span> partly reopened the strait, and June imports doubled to <span class="stat">$185M</span>. Down when it shut, back up when it opened. That is about as close to a natural experiment as trade data gets, though it is still one line and two events.</p>
+          <p class="clarifier">The deal collapsed in July and transits are still far below normal, so this line has more moving to do.<a class="cite" href="https://www.lloydslistintelligence.com/resources/blog/strait-of-hormuz-brief-5-august-2026" target="_blank" rel="noopener" aria-label="Source: Lloyd's List Intelligence, Strait of Hormuz brief, 5 August 2026">3</a></p>
           <div class="chartwrap">
             <div class="chart-title">Monthly solar exports: Gulf vs. Africa</div>
             <div class="chart-units">US$ millions per month</div>
-            <canvas id="me-chart" role="img" aria-label="Line chart of China's monthly solar exports, January 2025 to April 2026: Middle East imports decline sharply from late 2025 while Africa imports spike in early 2026."></canvas>
+            <canvas id="me-chart" role="img" aria-label="Line chart of China's monthly solar exports, January 2025 to June 2026: Middle East imports decline sharply from late 2025 to a low in April 2026 then recover in June, while Africa imports spike in March 2026 and fall back."></canvas>
             <div class="legend-row">
               <span class="key"><span class="swatch" style="background:#2fe6d6"></span> Middle East</span>
               <span class="key"><span class="swatch" style="background:#f4a93b"></span> Africa</span>
@@ -181,9 +292,10 @@
       <div class="step" data-step="5">
         <div class="card">
           <p class="eyebrow">See it move</p>
-          <h2>Sixteen months in motion</h2>
+          <h2>Eighteen months in motion</h2>
           <p>Press play. Each frame is one month of Chinese solar exports, sized by value.</p>
-          <p>Watch <span class="stat">March 2026</span>: Africa flares as the Gulf fades — the whole story in a single beat.</p>
+          <p>Watch <span class="keyterm">March 2026</span>: almost the whole map flares at once, and every region shows its own jump. That is what a tax deadline looks like, not a market. One region goes the other way, and it is the one with a war in its shipping lane.</p>
+          <p class="clarifier">Africa tripled, but Latin America rose faster still. By volume March belongs to <strong>Asia</strong> (43%) and <strong>Europe</strong> (27%); Africa is <strong>14%</strong>.</p>
         </div>
       </div>
     </article>
@@ -191,8 +303,8 @@
     <section class="outro">
       <div class="bridge">
         <p class="bridge-eyebrow">Part 2 · The Pull</p>
-        <h2 class="bridge-head">The world can't stop buying — and Europe most of all.</h2>
-        <p class="bridge-sub">Batteries and electric cars now outsell China's solar two to one. So who is buying them, and why? Follow the demand into Europe, where wind and solar just overtook fossil fuels and a whole continent is racing to store the power.</p>
+        <h2 class="bridge-head">The world can't stop buying. Europe most of all.</h2>
+        <p class="bridge-sub">Batteries and electric cars now outsell China's solar two to one. And March 2026 was not only Africa's month. It was also Europe's biggest month on record for Chinese batteries, pulled forward by the same tax deadline. Follow the demand into Europe, where wind and solar just overtook fossil fuels and a whole continent is racing to store the power.</p>
         <a class="cta cta-primary bridge-cta" href="demand.html">Continue to Part 2 &rarr;</a>
       </div>
 
@@ -203,23 +315,6 @@
         <a class="cta cta-secondary" href="https://www.youtube.com/watch?v=tYnyAamblSo" target="_blank" rel="noopener">Watch the video →</a>
       </div>
 
-      <div class="hire">
-        <p class="hire-lead">Work with me</p>
-        <h3 class="hire-headline">Turn complexity into clarity.</h3>
-        <p class="hire-copy">I help organizations transform complex environmental and spatial data into maps and interactive stories that inform decisions, secure support, and inspire action.</p>
-        <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="hire-form">
-          <input type="hidden" name="form-name" value="contact" />
-          <p class="hf-hp"><label>Leave this empty: <input name="bot-field" /></label></p>
-          <div class="hf-row">
-            <input type="text" name="name" placeholder="Your name" required />
-            <input type="email" name="email" placeholder="Your email" required />
-          </div>
-          <textarea name="message" rows="3" placeholder="Tell me about your project" required></textarea>
-          <button type="submit" class="cta cta-primary hf-send">Let's build something meaningful &rarr;</button>
-        </form>
-        <p class="hire-alt">or <a href="https://www.linkedin.com/in/christine-peng/" target="_blank" rel="noopener">connect on LinkedIn</a></p>
-      </div>
-      <p class="standfirst footnote"><strong>Why some markets don't appear:</strong> the US faces 60%+ tariffs on Chinese solar, so direct exports rarely happen. Russia exports energy itself and imports little solar. South America (led by Brazil) and Australia do appear in the data and hit records in March, but are smaller in dollar value at this map scale.</p>
       <p class="outro-links">
         <button id="restart" class="restart" type="button">↑ Back to top</button>
       </p>

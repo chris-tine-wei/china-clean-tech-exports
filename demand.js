@@ -44,9 +44,20 @@ function greatCircleLine(from, to, n = 64) {
 }
 
 /* ---------------------------------------------------------------- format */
-function fmtMoney(m) { if (m == null) return "—"; return m >= 1000 ? "$" + (m / 1000).toFixed(1) + "B" : "$" + Math.round(m) + "M"; }
+function fmtMoney(m) { if (m == null) return "n/a"; return m >= 1000 ? "$" + (m / 1000).toFixed(1) + "B" : "$" + Math.round(m) + "M"; }
 function shortMonth(m) { const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return M[+String(m).slice(5,7)-1] + " '" + String(m).slice(2,4); }
 function fmtHour(h) { const ap = h < 12 ? "AM" : "PM"; const hr = h % 12 === 0 ? 12 : h % 12; return hr + " " + ap; }
+
+// mapboxgl.supported() also covers the case where the CDN script never arrived,
+// because the typeof check runs first.
+function webglAvailable() {
+  try {
+    if (typeof mapboxgl === "undefined") return false;
+    if (typeof mapboxgl.supported === "function") return mapboxgl.supported();
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch (e) { return false; }
+}
 
 /* ---------------------------------------------------------------- bootstrap */
 Promise.all([
@@ -60,13 +71,24 @@ Promise.all([
     CARDS.countries.sort((a, b) => (b.battery12mo || 0) - (a.battery12mo || 0));
     initStars();
     initDayGrid();
+    drawEuBattery();
     buildGrid();
-    initMap();
+    // Part 1 guards this; Part 2 did not, so a blocked CDN threw
+    // "mapboxgl is not defined" straight into the catch below and fired an alert.
+    if (webglAvailable()) initMap();
+    else { console.warn("Map unavailable; Part 2 runs without the globe."); revealHeroCopy(); }
     initReveal();
+    initHeroHint();
     setTimeout(revealHeroCopy, 4200); // failsafe so the headline always appears
-    window.addEventListener("resize", () => { drawDay(dgHour); redrawSparks(); if (selected) redrawPanelChart(); });
+    window.addEventListener("resize", () => { drawDay(dgHour); drawEuBattery(); redrawSparks(); if (selected) redrawPanelChart(); });
   })
-  .catch((err) => { console.error("Failed to load data:", err); alert("Could not load data — run this from a local server, e.g. `python -m http.server`."); });
+  .catch((err) => {
+    console.error("Failed to load data:", err);
+    // no alert(): a modal blocks the page and reads as a crash
+    const h = document.querySelector(".d-hero-hint");
+    if (h) h.innerHTML = '<span class="dh-line">Couldn\'t load the data for this page. Try reloading.</span>';
+    revealHeroCopy();
+  });
 
 /* ------------------------------------------------- reveal-on-scroll (subtle) */
 function initReveal() {
@@ -142,7 +164,8 @@ function updateGauge(h) {
   const batt = document.querySelector(".dg-batt");
   if (!fill) return;
   const st = chargeState(h);
-  fill.style.height = SOC[h] + "%";
+  // scaleY rather than height — see the note on .hold-bar i in style.css
+  fill.style.transform = "scaleY(" + (SOC[h] / 100) + ")";
   fill.style.background = st === "discharging"
     ? "linear-gradient(180deg,#ffd089,#f4a93b)"
     : "linear-gradient(180deg,#b6fdf3,#2fe6d6)";
@@ -175,9 +198,12 @@ function drawDay(hour) {
   const X = (i) => padL + (i / (n - 1)) * (w - padL - padR);
   const Y = (v) => padT + (1 - v / DAY_MAX) * (h - padT - padB);
 
-  // faint horizontal gridlines (no fabricated numbers — the shape is the point)
-  ctx.strokeStyle = "rgba(139,160,189,0.10)"; ctx.lineWidth = 1;
-  for (let g = 0; g <= 4; g++) { const gy = padT + (g / 4) * (h - padT - padB); ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(w - padR, gy); ctx.stroke(); }
+  // Gridlines are suppressed in diagram mode. They imply a measured y-axis, and this
+  // chart has none: the shape is the point, the heights are illustrative.
+  if (!cv.closest(".dg-diagram")) {
+    ctx.strokeStyle = "rgba(139,160,189,0.10)"; ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) { const gy = padT + (g / 4) * (h - padT - padB); ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(w - padR, gy); ctx.stroke(); }
+  }
 
   // hour labels
   ctx.fillStyle = "rgba(170,184,207,0.8)"; ctx.font = "10px Inter, sans-serif"; ctx.textBaseline = "alphabetic";
@@ -212,6 +238,26 @@ function drawDay(hour) {
   ctx.font = "600 10px Inter, sans-serif";
   ctx.fillStyle = "rgba(47,230,214,0.95)"; ctx.fillText("extra sun", X(12), (Y(SOLAR[12]) + Y(DEMAND[12])) / 2 + 3);
   ctx.fillStyle = "rgba(244,169,59,0.95)"; ctx.fillText("the gap", X(19), (Y(SOLAR[19]) + Y(DEMAND[19])) / 2);
+}
+
+/* ============================================================================
+   BEAT 4 - "March 2026, on two continents at once"
+   ----------------------------------------------------------------------------
+   The hinge back to Part 1. Same month, same cause: China cancelled its export
+   tax rebates on solar AND battery products effective 1 April 2026, and buyers
+   pulled orders forward into March.
+
+   Summed from data/clean_tech_exports_full_release_monthly.csv (Ember, CC-BY-4.0):
+   all areas with Region = Europe, Commodity category = Batteries, US$ millions.
+   March 2026 ($4,340M) is the highest month in that file, which begins in 2018, and
+   still holds the record in Ember's August 2026 release (data through June 2026).
+============================================================================ */
+const EU_BATT_MONTHS = ["2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09",
+                        "2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06"];
+const EU_BATT = [2152, 1878, 2604, 2867, 2805, 2746, 2962, 3483, 3337, 3061, 2722, 3514, 3726, 3189, 4340, 3884, 3599, 3723];
+
+function drawEuBattery() {
+  drawAxisChart("eb-canvas", [{ data: EU_BATT, color: ACCENT }], EU_BATT_MONTHS, { peak: true });
 }
 
 /* ============================================================================
@@ -254,13 +300,18 @@ function niceNum(x) { const exp = Math.floor(Math.log10(x || 1)), f = x / Math.p
 function fmtAxisMoney(v) { return v >= 1000 ? "$" + (v / 1000).toFixed(1) + "B" : "$" + Math.round(v) + "M"; }
 
 // full mini-chart with gridlines, $ y-axis and month x-axis (the "detailed" graph)
-function drawAxisChart(id, series, months) {
+// opts.peak: ring and label the highest point of the first series, matching the
+// hero chart in Part 1 so the two pieces mark their key month the same way.
+function drawAxisChart(id, series, months, opts) {
+  opts = opts || {};
   const cv = document.getElementById(id); if (!cv) return;
   const dpr = window.devicePixelRatio || 1;
   const w = cv.clientWidth || 340, h = cv.clientHeight || 170;
   cv.width = w * dpr; cv.height = h * dpr;
   const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-  const padL = 46, padR = 12, padT = 14, padB = 24;
+  // extra headroom when a peak is called out, so the two-line callout clears the
+  // .dg-tag pill floating at the top right of the panel
+  const padL = 46, padR = 12, padT = opts.peak ? 48 : 14, padB = 24;
   const all = series.flatMap((s) => s.data); const rawMax = Math.max(1, ...all);
   const step = niceNum(rawMax / 3); const max = Math.ceil(rawMax / step) * step; const n = months.length;
   const X = (i) => padL + (i / (n - 1)) * (w - padL - padR), Y = (v) => padT + (1 - v / max) * (h - padT - padB);
@@ -278,6 +329,20 @@ function drawAxisChart(id, series, months) {
     ctx.beginPath(); s.data.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))));
     ctx.strokeStyle = s.color; ctx.lineWidth = 2.2; ctx.shadowColor = s.color; ctx.shadowBlur = 7; ctx.stroke(); ctx.shadowBlur = 0;
     const li = s.data.length - 1; ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(X(li), Y(s.data[li]), 2.6, 0, 7); ctx.fill();
+  }
+
+  if (opts.peak && series[0] && series[0].data.length) {
+    const d = series[0].data;
+    let pi = 0; for (let i = 1; i < d.length; i++) if (d[i] > d[pi]) pi = i;
+    const px = X(pi), py = Y(d[pi]);
+    ctx.strokeStyle = ACCENT_HI; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.stroke();
+    ctx.fillStyle = ACCENT_HI; ctx.beginPath(); ctx.arc(px, py, 2.4, 0, 7); ctx.fill();
+    ctx.textAlign = px > w - 70 ? "right" : "center";
+    ctx.font = "bold 13px Inter, sans-serif"; ctx.fillStyle = "#ffffff";
+    ctx.fillText(fmtAxisMoney(d[pi]), px, py - 12);
+    ctx.font = "9px Inter, sans-serif"; ctx.fillStyle = "rgba(170,184,207,0.95)";
+    ctx.fillText(shortMonth(months[pi]), px, py - 26);
   }
 }
 function redrawPanelChart() {
@@ -406,6 +471,21 @@ function initMap() {
     runEntrance();
   });
 }
+
+// The hint is louder now, so it has to know when to leave. First drag or click on
+// the globe retires it permanently; otherwise it times out on its own.
+function initHeroHint() {
+  const hint = document.querySelector(".d-hero-hint");
+  if (!hint) return;
+  const dismiss = () => {
+    hint.classList.add("dismissed");
+    if (MAP) { MAP.off("dragstart", dismiss); MAP.off("click", dismiss); }
+    clearTimeout(hintTimer);
+  };
+  if (MAP) { MAP.on("dragstart", dismiss); MAP.on("click", dismiss); }
+  hintTimer = setTimeout(dismiss, 14000);
+}
+let hintTimer = null;
 
 /* cinematic entrance: arcs ignite from China, camera flies to Europe, copy fades in */
 let heroRevealed = false;

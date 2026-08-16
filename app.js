@@ -27,10 +27,13 @@ const STEPS = [
   { center: [26, 7],  zoom: 2.15, pitch: 10, filter: "Africa",      label: "drivers" },
   { center: [49, 26], zoom: 3.0,  pitch: 20, filter: "Middle East", label: "mideast" },
   { center: [60, 16], zoom: 1.65, pitch: 0,  filter: "dim",         label: "coda" },
-  { center: [52, 18], zoom: 1.55, pitch: 0,  filter: "all",         label: "timeline" },
+  { center: [20, 6],  zoom: 1.72, pitch: 0,  filter: "all",         label: "timeline" },   // centred on Africa: the chapter says "watch Africa"
 ];
 
 let MAP, FLOWS, CENTROIDS, ORIGIN, ARC_FC, MONTHLY;
+let POINT_FC = null;   // module-level so the ?anim= modes can restore it
+
+
 
 // --- technology layers (the toggle) -----------------------------------------
 // Solar keeps the existing hand-tuned files and behaviour; the other techs load
@@ -43,8 +46,7 @@ const TECH_CACHE = {};                                       // {tech: {countrie
 const arcVal = (c) => (c.last12 != null ? c.last12 : (c.solar_last12 != null ? c.solar_last12 : 0));
 
 let INTRO = { active: false, start: 0 };
-let HOLD = { active: false, done: false };
-let _holdTouchY = 0;
+let SUPPRESS_AUTOCENTER = false, suppressTimer = null;
 let currentStep = -1;
 
 /* --------------------------------------------------------- geojson helpers */
@@ -108,7 +110,10 @@ Promise.all([
     TECH_CACHE.solar = { countries: ACTIVE.countries, monthly: MONTHLY_SOLAR, world: null };
     initCharts();      // charts work with or without a map token
     initTechToggle();
-    initScrollama();
+    // scrollama comes off a CDN; if it never arrives the steps still render in
+    // normal flow, so degrade to a plain scrolling article rather than throwing
+    try { initScrollama(); }
+    catch (e) { console.warn("Scrollama unavailable, falling back to plain scroll:", e); }
     startCinematic();  // cold-open: veil lift + text punch-in (map arcs ignite separately)
     if (!TOKEN || !TOKEN.startsWith("pk.")) {
       document.getElementById("token-warn").style.display = "flex";
@@ -118,8 +123,47 @@ Promise.all([
   })
   .catch((err) => {
     console.error("Failed to load data:", err);
-    alert("Could not load data/flows.json — run this from a local server, e.g. `python -m http.server`.");
+    // no alert(): a modal blocks the page and reads as a crash. The story cannot
+    // run without flows.json, so say so in place, in the page's own voice.
+    const el = document.getElementById("map-fallback");
+    if (el) {
+      const t = el.querySelector(".mf-title");
+      const n = el.querySelector(".mf-note");
+      if (t) t.textContent = "Couldn't load the export data";
+      if (n) n.textContent = "The data files didn't reach your browser. Reload the page, or open it through a local server rather than as a file.";
+      el.hidden = false;
+    }
   });
+
+/* -------------------------------------------------- map failure fallback */
+// The globe is the centrepiece but it isn't load-bearing: the charts and all six
+// chapters read fine without it. So when Mapbox can't start — no WebGL, blocked
+// CDN, dead or rate-limited token, connection too slow to matter — swap in a still
+// frame of the globe and say what happened, instead of leaving a black rectangle.
+let mapFallbackShown = false;
+function showMapFallback(reason) {
+  if (mapFallbackShown) return;
+  mapFallbackShown = true;
+  console.warn("Map unavailable, showing static fallback:", reason);
+  const el = document.getElementById("map-fallback");
+  if (el) el.hidden = false;
+  const mapEl = document.getElementById("map");
+  if (mapEl) mapEl.style.display = "none";
+  document.documentElement.classList.add("no-map");
+  // the globe never parks, so nothing will release the intro sequence that waits on it
+  try { finishIntro(); } catch (e) { /* intro already done */ }
+}
+
+// mapboxgl.supported() also covers the case where the CDN script never loaded at
+// all, since the reference check runs first.
+function webglAvailable() {
+  try {
+    if (typeof mapboxgl === "undefined") return false;
+    if (typeof mapboxgl.supported === "function") return mapboxgl.supported();
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch (e) { return false; }
+}
 
 /* --------------------------------------------------------------- geometry */
 function buildArcFeatures() {
@@ -141,15 +185,22 @@ function buildArcFeatures() {
 }
 
 function buildPointFeatures() {
-  const feats = [fpoint(ORIGIN, { name: "China", value: 0, origin: true })];
+  // Every property a paint expression reads must exist on EVERY feature. Omitting
+  // `origin` on destinations made ["get","origin"] return null, ["boolean", null]
+  // throw, and Mapbox silently fall back to each property's default: radius 5
+  // instead of 2.4 and opacity 1 instead of 0.55. The dots rendered at double size
+  // and full brightness, and the console filled with one warning per animation
+  // frame. Explicit false everywhere. demand.js already did this correctly.
+  const feats = [fpoint(ORIGIN, { name: "China", region: "", value: 0, origin: true, focus: false })];
   for (const c of ACTIVE.countries) {
     const dest = c.lonlat || CENTROIDS[c.name];
     if (!dest) continue;
     feats.push(
       fpoint(dest, {
         name: c.name,
-        region: c.region,
+        region: c.region || "",
         value: arcVal(c),
+        origin: false,
         focus: FOCUS_COUNTRIES.includes(c.name),
       })
     );
@@ -218,6 +269,11 @@ function easeToIntroRest(immediate) {
 }
 // show the "how to interact" hint once, when the reader reaches the first panel
 let dragHintShown = false;
+function setHoverDot(name) {
+  if (!MAP || !MAP.getLayer("pts-hover")) return;
+  MAP.setFilter("pts-hover", ["==", ["get", "name"], name || "\u0000none"]);
+}
+
 function showDragHint() {
   if (dragHintShown) return;
   const hint = document.getElementById("drag-hint");
@@ -326,18 +382,40 @@ function initTechToggle() {
 
 /* -------------------------------------------------------------------- map */
 function initMap() {
+  if (!webglAvailable()) { showMapFallback("WebGL or mapbox-gl.js unavailable"); return; }
   mapboxgl.accessToken = TOKEN;
   const introReduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const PRE_ROLL = introReduce ? { center: STEPS[0].center, zoom: STEPS[0].zoom } : { center: [86, 8], zoom: 1.05 };
-  MAP = new mapboxgl.Map({
-    container: "map",
-    style: "mapbox://styles/mapbox/dark-v11",
-    center: PRE_ROLL.center,
-    zoom: PRE_ROLL.zoom,
-    projection: "globe",
-    attributionControl: false,
-    interactive: true,
-    dragRotate: true,
+  try {
+    MAP = new mapboxgl.Map({
+      container: "map",
+      style: "mapbox://styles/mapbox/dark-v11",
+      center: PRE_ROLL.center,
+      zoom: PRE_ROLL.zoom,
+      projection: "globe",
+      attributionControl: false,
+      interactive: true,
+      dragRotate: true,
+    });
+  } catch (e) {
+    showMapFallback(e && e.message ? e.message : "Map constructor threw");
+    return;
+  }
+
+  // Two ways the globe can fail to arrive: an outright error (401 on the token,
+  // blocked tiles) or silence (a connection too slow to finish the style). Watch
+  // for both, and stop watching once the style is up so ordinary mid-scroll tile
+  // hiccups don't tear down a working map.
+  let mapReady = false;
+  const loadTimer = setTimeout(() => {
+    if (!mapReady) showMapFallback("style load timed out after 12s");
+  }, 12000);
+  MAP.on("style.load", () => { mapReady = true; clearTimeout(loadTimer); });
+  MAP.on("error", (e) => {
+    const msg = (e && e.error && e.error.message) || "unknown Mapbox error";
+    if (mapReady) { console.warn("Mapbox error (globe already running):", msg); return; }
+    clearTimeout(loadTimer);
+    showMapFallback(msg);
   });
 
   // page scroll drives the story, so keep wheel-zoom off the map; allow drag to
@@ -360,7 +438,7 @@ function initMap() {
   }
 
   ARC_FC = buildArcFeatures();
-  const POINT_FC = buildPointFeatures();
+  POINT_FC = buildPointFeatures();
 
   MAP.on("style.load", () => {
     // atmospheric dark fog for the "trade winds" feel
@@ -452,6 +530,26 @@ function initMap() {
       paint: { "circle-color": ACCENT_HI, "circle-opacity": 0.0, "circle-radius": 6, "circle-blur": 0.7 },
     });
 
+    // Hover glow, echoing the selected-country dot in Part 2 so the two globes feel
+    // like one system. Filtered to a single name rather than using feature-state,
+    // because the pts source is re-set on every timeline frame and feature-state
+    // does not survive a setData.
+    MAP.addLayer({
+      id: "pts-hover",
+      type: "circle",
+      source: "pts",
+      filter: ["==", ["get", "name"], "\u0000none"],
+      paint: {
+        "circle-color": ACCENT_HI,
+        "circle-radius": 9,
+        "circle-blur": 0.55,
+        "circle-opacity": 0.5,
+        "circle-stroke-color": ACCENT_HI,
+        "circle-stroke-width": 1.4,
+        "circle-stroke-opacity": 0.9,
+      },
+    });
+
     // generous transparent hover target so the small dots are easy to hit
     MAP.addLayer({
       id: "pts-hit",
@@ -460,11 +558,14 @@ function initMap() {
       paint: { "circle-color": "#000", "circle-opacity": 0, "circle-radius": 12 },
     });
 
-    // place-name labels by role: origin (always), focus = Africa step, mideast = Gulf step
+    // place-name labels by role: origin (always), focus = Africa step, mideast = Gulf step,
+    // region = the ?anim=region timeline experiment (hidden unless that flag is on)
+    buildRegionFeatures();
     const labelFC = fc([
       fpoint(ORIGIN, { label: "China", role: "origin" }),
       ...FOCUS_COUNTRIES.filter((n) => CENTROIDS[n]).map((n) => fpoint(CENTROIDS[n], { label: dispName(n), role: "focus" })),
       ...MIDEAST_LABELS.filter((n) => CENTROIDS[n]).map((n) => fpoint(CENTROIDS[n], { label: dispName(n), role: "mideast" })),
+      ...REGION_LABELS,
     ]);
     MAP.addSource("labels", { type: "geojson", data: labelFC });
 
@@ -503,6 +604,17 @@ function initMap() {
       layout: { ...labelLayout(16), visibility: "none" },
       paint: { "text-color": "#ffffff", "text-halo-color": "#03060d", "text-halo-width": 2.6, "text-halo-blur": 0.4 },
     });
+    buildRegionXSource();
+
+    // only ever shown by ?anim=region, inside the timeline chapter
+    MAP.addLayer({
+      id: "labels-region",
+      type: "symbol",
+      source: "labels",
+      filter: ["==", ["get", "role"], "region"],
+      layout: { ...labelLayout(14), visibility: "none" },
+      paint: { "text-color": "#ffffff", "text-halo-color": "#03060d", "text-halo-width": 2.6, "text-halo-blur": 0.4 },
+    });
 
     // hover tooltips on destination dots
     const tip = document.getElementById("tooltip");
@@ -510,6 +622,7 @@ function initMap() {
       MAP.on("mousemove", "pts-hit", (e) => {
         const f = e.features[0].properties;
         MAP.getCanvas().style.cursor = "pointer";
+        setHoverDot(f.name);
         if (f.origin === true || f.origin === "true") {
           tip.innerHTML = "<b>China</b><span>Export origin</span>";
         } else {
@@ -530,6 +643,7 @@ function initMap() {
       MAP.on("mouseleave", "pts-hit", () => {
         MAP.getCanvas().style.cursor = "grab";
         tip.classList.remove("show");
+        setHoverDot(null);
       });
     }
 
@@ -663,8 +777,20 @@ function gotoStep(i, immediate) {
   cancelGulf();
   applyWeights(i);
 
+  // the tech filter earns its place once the reader is past the opening fact;
+  // on the hero it is just an unexplained control strip under the titlebar
+  const techToggle = document.getElementById("tech-toggle");
+  if (techToggle) techToggle.classList.toggle("hidden-at-intro", i < 1);
+
   // the arc-width legend only makes sense while arcs are the story (steps 0–2)
   setLegend(s.filter);
+
+  if (MAP) {
+    // every step is a globe step now, so the flow-map furniture is always on
+    for (const id of ["arcs-glow", "arcs-core", "particles", "pts-core", "pts-pulse", "pts-hit", "pts-hover"]) {
+      if (MAP.getLayer(id)) MAP.setLayoutProperty(id, "visibility", "visible");
+    }
+  }
 
   if (MAP) {
     // labels per step
@@ -716,6 +842,7 @@ function gotoStep(i, immediate) {
       center: s.center,
       zoom: s.zoom,
       pitch: s.pitch,
+      bearing: 0,          // reset: the site step rotates the camera, the globe steps don't
       padding: mapPadding(),
       duration: immediate ? 0 : 2200,
       essential: true,
@@ -783,40 +910,209 @@ function fmtMonth(d) {
 
 let tlTimer = null;
 let tlMonth = 0;
-let flareTimer = null;
 
 // size every arc by its value in month m (normalised across all months) so the
 // March 2026 surge visibly swells and the Gulf fades
 function setTimelineMonth(m) {
-  if (!MONTHLY || !ARC_FC) return;
+  // ARC_FC only exists once the map has built its arcs. The scrubber and month
+  // stamp are map-independent, so don't gate them on it.
+  if (!MONTHLY) return;
   tlMonth = m;
-  for (const arc of ARC_FC.features) {
-    const s = MONTHLY.series[arc.properties.name];
-    const v = s ? s[m] : 0;
-    arc.properties.w = Math.sqrt(Math.max(0, v) / MONTHLY.max);
+  if (ARC_FC) {
+    for (const arc of ARC_FC.features) {
+      const s = MONTHLY.series[arc.properties.name];
+      const v = s ? s[m] : 0;
+      arc.properties.w = Math.sqrt(Math.max(0, v) / MONTHLY.max);
+    }
+    if (MAP && MAP.getSource("arcs")) MAP.getSource("arcs").setData(ARC_FC);
   }
-  if (MAP && MAP.getSource("arcs")) MAP.getSource("arcs").setData(ARC_FC);
   const spikeIdx = MONTHLY.months.indexOf("2026-03-01");
   const sm = document.querySelector("#tl-stamp .tl-stamp-month");
   if (sm) sm.textContent = fmtMonth(MONTHLY.months[m]);
   const stamp = document.getElementById("tl-stamp");
   if (stamp) stamp.classList.toggle("spike", m === spikeIdx);
-  if (m === spikeIdx) flareArcs();
+  // the spike look belongs to the spike frame, so pausing on March keeps it up
+  if (m === spikeIdx) { setFlare(true); showSpikeBadge(m); }
+  else { setFlare(false); hideSpikeBadge(); }
   drawScrubber();
-  if (HOLD.active) updateHoldProgress(m);
 }
 
-// brief brightness pump on the arcs when the playhead hits the spike month
-function flareArcs() {
+// The live readout that used to sit here is gone. It was drawn under the month
+// stamp, where the timeline player covered it, and it repeated a number the spike
+// badge already carries. Three text elements for one moment was two too many.
+
+/* ---------------------------------------------- ?anim=region / ?anim=change */
+const REGION_ORDER = ["Africa", "Asia", "Europe", "Latin America and Caribbean",
+                      "Middle East", "North America", "Oceania"];
+const REGION_SHORT = { "Latin America and Caribbean": "Latin America", "Middle East": "Middle East" };
+let REGION_ARC_FC = null, REGION_LABELS = [], REGION_MAX = 1;
+
+// Value-weighted centroid per region, so an arc lands where the trade actually is
+// rather than at the geometric middle of a continent (Africa's weight sits north
+// and west, not in the Congo basin).
+function buildRegionFeatures() {
+  if (REGION_ARC_FC || !FLOWS) return;
+  const rm = FLOWS.regionsSolarMonthly || {};
+  const acc = {};
+  for (const c of FLOWS.countries || []) {
+    const ll = c.lonlat || CENTROIDS[c.name];
+    const w = c.solar_last12 || 0;
+    if (!ll || w <= 0 || !c.region) continue;
+    const a = (acc[c.region] = acc[c.region] || { lon: 0, lat: 0, w: 0 });
+    a.lon += ll[0] * w; a.lat += ll[1] * w; a.w += w;
+  }
+  const arcs = [];
+  for (const r of REGION_ORDER) {
+    const a = acc[r], series = rm[r];
+    if (!a || a.w <= 0 || !series) continue;
+    const dest = [a.lon / a.w, a.lat / a.w];
+    for (const v of series) if (v > REGION_MAX) REGION_MAX = v;
+    const line = greatCircleLine(ORIGIN, dest, 64);
+    line.properties = { name: r, region: r, value: 0, focus: r === "Africa", w: 0, inset: 1 };
+    arcs.push(line);
+    REGION_LABELS.push(fpoint(dest, { label: REGION_SHORT[r] || r, role: "region" }));
+  }
+  REGION_ARC_FC = fc(arcs);
+}
+
+/* ---------------------------------------------- regional multiples on the spike
+   The chapter's claim is global, so the evidence has to be global. On the March
+   pause each region gets its own month-over-month multiple pinned to the same
+   value-weighted centroid the ?anim=region arcs use. Amber where exports grew,
+   slate where they shrank. Seven small numbers say "this happened everywhere, and
+   one place went the other way" faster than any sentence can. */
+const REGION_LABEL_SHORT = {
+  "Latin America and Caribbean": "Latin America",
+  "North America": "N. America",
+};
+let REGIONX_FC = null;
+function buildRegionXSource() {
+  if (!MAP || MAP.getSource("regionx") || !REGION_ARC_FC) return;
+  const feats = REGION_ARC_FC.features.map((f) => {
+    const c = f.geometry.coordinates;
+    return fpoint(c[c.length - 1], { name: f.properties.name, xlabel: "", up: 1 });
+  });
+  REGIONX_FC = fc(feats);
+  MAP.addSource("regionx", { type: "geojson", data: REGIONX_FC });
+  MAP.addLayer({
+    id: "labels-regionx",
+    type: "symbol",
+    source: "regionx",
+    layout: {
+      "text-field": ["get", "xlabel"],
+      "text-font": ["DIN Pro Bold", "Arial Unicode MS Bold"],
+      "text-size": 12,
+      "text-letter-spacing": 0.06,
+      "text-offset": [0, 0.2],
+      "text-anchor": "center",
+      "text-allow-overlap": false,
+      visibility: "none",
+    },
+    paint: {
+      "text-color": ["case", ["==", ["get", "up"], 0], "#8fb2d6", "#ffc75a"],
+      "text-halo-color": "#03060d",
+      "text-halo-width": 2.4,
+      "text-halo-blur": 0.4,
+      "text-opacity": 0.96,
+    },
+  });
+}
+function showRegionMultiples(m, on) {
+  if (!MAP || !MAP.getLayer("labels-regionx")) return;
+  if (!on) { MAP.setLayoutProperty("labels-regionx", "visibility", "none"); return; }
+  const rm = (FLOWS && FLOWS.regionsSolarMonthly) || {};
+  const src = MAP.getSource("regionx");
+  if (!src || !REGIONX_FC || m < 1) return;
+  for (const f of REGIONX_FC.features) {
+    const s2 = rm[f.properties.name];
+    const prev = s2 && s2[m - 1];
+    if (!s2 || !prev) { f.properties.xlabel = ""; continue; }
+    const x = s2[m] / prev;
+    const short = REGION_LABEL_SHORT[f.properties.name] || f.properties.name;
+    f.properties.xlabel = short.toUpperCase() + "  " + x.toFixed(1) + "\u00d7";
+    f.properties.up = x >= 1 ? 1 : 0;
+  }
+  src.setData(REGIONX_FC);
+  MAP.setLayoutProperty("labels-regionx", "visibility", "visible");
+}
+
+const SURGE_X = 2.0;   // month-over-month multiple that counts as surging
+function markSurge(m) {
+  if (!ARC_FC || !MONTHLY) return;
+  for (const arc of ARC_FC.features) {
+    const s = MONTHLY.series[arc.properties.name];
+    const v = s ? s[m] : 0;
+    const prev = s && m > 0 ? s[m - 1] : 0;
+    const x = prev > 0 ? v / prev : 1;
+    // The whole world flares, because the whole world did: exports more than
+    // doubled globally in March. The contrast that makes the frame readable is not
+    // Africa against everyone else, it is everyone else against the one region that
+    // went the other way. Amber = surged, slate = shrank, dim = neither.
+    arc.properties.surge = x >= SURGE_X ? 1 : 0;
+    arc.properties.faded = x < 1 ? 1 : 0;   // shrank: the Gulf, and only the Gulf
+  }
+  if (MAP && MAP.getSource("arcs")) MAP.getSource("arcs").setData(ARC_FC);
+}
+
+// Open ocean off the Gulf of Guinea: close enough to read as Africa's number, far
+// enough west that it never sits on the continent it is describing.
+const BADGE_ANCHOR = [-41, 9];
+let badgePlacer = null;
+function showSpikeBadge(m) {
+  const el = document.getElementById("spike-badge");
+  if (!el || !MAP) return;
+  const rm = (FLOWS && FLOWS.regionsSolarMonthly) || {};
+  if (m < 1) return;
+  // world total, not Africa: the badge states the headline, the map states the detail
+  let now = 0, before = 0;
+  for (const k in rm) { now += rm[k][m] || 0; before += rm[k][m - 1] || 0; }
+  if (!before) return;
+  const fig = el.querySelector(".sb-x");
+  if (fig) fig.textContent = (now / before).toFixed(1) + "\u00d7";
+  if (badgePlacer) MAP.off("move", badgePlacer);
+  badgePlacer = () => {
+    const p = MAP.project(BADGE_ANCHOR);
+    el.style.left = p.x + "px";
+    el.style.top = p.y + "px";
+  };
+  badgePlacer();
+  MAP.on("move", badgePlacer);
+  el.classList.add("show");
+  showRegionMultiples(m, true);
+}
+function hideSpikeBadge() {
+  const el = document.getElementById("spike-badge");
+  if (el) el.classList.remove("show");
+  showRegionMultiples(0, false);
+  if (MAP && badgePlacer) { MAP.off("move", badgePlacer); badgePlacer = null; }
+}
+
+function setFlare(on) {
   if (!MAP || !MAP.getLayer("arcs-glow")) return;
+  if (on) markSurge(tlMonth);
+
   MAP.setPaintProperty("arcs-glow", "line-opacity",
-    ["interpolate", ["linear"], ["get", "w"], 0, 0, 0.05, 0.4, 1, 0.85]);
-  clearTimeout(flareTimer);
-  flareTimer = setTimeout(() => {
-    if (MAP.getLayer("arcs-glow"))
-      MAP.setPaintProperty("arcs-glow", "line-opacity",
-        ["interpolate", ["linear"], ["get", "w"], 0, 0, 0.05, 0.18, 1, 0.42]);
-  }, 1300);
+    on
+      ? ["case", ["==", ["get", "surge"], 1],
+          ["interpolate", ["linear"], ["get", "w"], 0, 0, 0.05, 0.75, 1, 1],
+          0.06]
+      : ["interpolate", ["linear"], ["get", "w"], 0, 0, 0.05, 0.18, 1, 0.42]);
+
+  if (!MAP.getLayer("arcs-core")) return;
+  if (on) {
+    MAP.setPaintProperty("arcs-core", "line-color",
+      ["case", ["==", ["get", "surge"], 1], "#ffc75a",
+               ["==", ["get", "faded"], 1], "#4a6a8c", ACCENT]);
+    MAP.setPaintProperty("arcs-core", "line-opacity",
+      ["case", ["==", ["get", "surge"], 1],
+        ["interpolate", ["linear"], ["get", "w"], 0, 0, 0.05, 0.75, 1, 1],
+        0.16]);
+  } else {
+    MAP.setPaintProperty("arcs-core", "line-color",
+      ["case", ["get", "focus"], ACCENT_HI, ACCENT]);
+    MAP.setPaintProperty("arcs-core", "line-opacity",
+      ["interpolate", ["linear"], ["get", "w"], 0, 0, 0.05, 0.5, 1, 0.95]);
+  }
 }
 
 // trend sparkline scrubber: total monthly solar exports, elapsed fill, March tick, playhead
@@ -840,9 +1136,16 @@ function drawScrubber() {
   // March 2026 reference tick
   const mi = MONTHLY.months.indexOf("2026-03-01");
   if (mi >= 0) {
-    ctx.strokeStyle = "rgba(244,169,59,0.5)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(X(mi), padT - 3); ctx.lineTo(X(mi), h - padB); ctx.stroke();
+    ctx.strokeStyle = "rgba(244,169,59,0.55)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(X(mi), padT + 6); ctx.lineTo(X(mi), h - padB); ctx.stroke();
     ctx.setLineDash([]);
+    // name the month the dashed rule marks, or it is just a line
+    ctx.font = "bold 8px Inter, sans-serif";
+    ctx.fillStyle = "rgba(255,199,90,0.95)";
+    ctx.textAlign = X(mi) > w - 30 ? "right" : "center";
+    ctx.textBaseline = "top";
+    ctx.fillText("MAR '26", X(mi), 0);
+    ctx.textBaseline = "alphabetic";
   }
   // elapsed area fill up to current month
   ctx.beginPath(); ctx.moveTo(X(0), h - padB);
@@ -861,15 +1164,38 @@ function drawScrubber() {
   ctx.beginPath(); ctx.arc(px, Y(data[tlMonth] || 0), 3.4, 0, 7); ctx.fill();
 }
 
+// How long the playhead rests on the month it has just drawn. The climax used to
+// get the same 420ms as October 2025, which is why the payoff never landed: the
+// reader's eye arrives at the spike frame roughly when it leaves. Easing in over
+// the two months before March also builds a little anticipation.
+function frameHold(m) {
+  const spike = MONTHLY.months.indexOf("2026-03-01");
+  if (m === spike) return 1600;        // rest on the climax
+  if (m === spike - 1) return 700;     // ritardando
+  if (m === spike - 2) return 540;
+  if (m === spike + 1) return 700;     // and a beat on the fall-back
+  // The first eight months only establish a baseline, and the Gulf chart already
+  // does that better. Run them fast so the reader reaches March sooner.
+  if (m < 8) return 240;
+  return 360;
+}
 function tlPlay() {
   if (!MONTHLY) return;
-  clearInterval(tlTimer);
+  clearTimeout(tlTimer);
   const btn = document.getElementById("tl-play");
   if (btn) btn.textContent = "❚❚";
-  tlTimer = setInterval(() => setTimelineMonth((tlMonth + 1) % MONTHLY.months.length), 420);
+  // recursive timeout rather than a fixed interval, so each frame can hold for a
+  // different length. tlTimer stays the single handle tlPause() clears.
+  (function step() {
+    tlTimer = setTimeout(() => {
+      const next = (tlMonth + 1) % MONTHLY.months.length;
+      setTimelineMonth(next);
+      if (tlTimer) step();
+    }, frameHold(tlMonth));
+  })();
 }
 function tlPause() {
-  clearInterval(tlTimer);
+  clearTimeout(tlTimer);
   tlTimer = null;
   const btn = document.getElementById("tl-play");
   if (btn) btn.textContent = "►";
@@ -880,6 +1206,10 @@ function tlEnter() {
   el.classList.add("show");
   const stamp = document.getElementById("tl-stamp");
   if (stamp) stamp.classList.add("show");
+  // centre the chapter before the animation starts, so the reader is not watching
+  // nine seconds of playback with the card half off the bottom of the screen
+  const card = document.querySelector('.step[data-step="5"]');
+  if (card && !SUPPRESS_AUTOCENTER) card.scrollIntoView({ behavior: "smooth", block: "center" });
   setTimelineMonth(0);
   tlPlay();
 }
@@ -889,84 +1219,25 @@ function tlLeave() {
   const stamp = document.getElementById("tl-stamp");
   if (stamp) { stamp.classList.remove("show"); stamp.classList.remove("spike"); }
   tlPause();
-  clearHoldUI();
+  hideSpikeBadge();
 }
 
-/* --------------------------------------------------- forced hold (timeline) */
 // Soft "watch this" gate on the timeline step: forward scroll is paused until the
-// 16 months play through once. Always escapable (Skip button + scroll-up allowed),
+// 18 months play through once. Always escapable (Skip button + scroll-up allowed),
 // and disabled under prefers-reduced-motion so no one gets trapped.
-function engageHold() {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || HOLD.done || !MONTHLY) return;   // gate only once; never trap
-  HOLD.active = true;
-  const h = document.getElementById("hold");
-  if (h) {
-    h.classList.remove("done");
-    const lbl = h.querySelector(".hold-label");
-    if (lbl) lbl.textContent = "Watch the 16 months play out — March 2026 is coming";
-    h.classList.add("show");
-  }
-  updateHoldProgress(tlMonth);
-}
-function updateHoldProgress(m) {
-  if (!MONTHLY) return;
-  const n = MONTHLY.months.length - 1;
-  const fill = document.getElementById("hold-fill");
-  if (fill) fill.style.width = Math.round((m / n) * 100) + "%";
-  if (HOLD.active && m >= n) releaseHold(false);   // one full pass complete
-}
-function releaseHold(skip) {
-  if (!HOLD.active && skip !== true) return;
-  HOLD.active = false;
-  HOLD.done = true;
-  const h = document.getElementById("hold");
-  if (h) {
-    if (skip) {
-      h.classList.remove("show", "done");
-    } else {
-      const lbl = h.querySelector(".hold-label");
-      if (lbl) lbl.textContent = "✓ That's the story — scroll on";
-      h.classList.add("done");
-      setTimeout(() => { if (!HOLD.active) h.classList.remove("show", "done"); }, 1900);
-    }
-  }
-  if (skip) {
-    const outro = document.querySelector(".outro");
-    if (outro) outro.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-}
-function clearHoldUI() {
-  HOLD.active = false;
-  const h = document.getElementById("hold");
-  if (h) h.classList.remove("show", "done");
-}
-function initHoldGuards() {
-  window.addEventListener("wheel", (e) => { if (HOLD.active && e.deltaY > 0) e.preventDefault(); }, { passive: false });
-  window.addEventListener("touchstart", (e) => { if (e.touches && e.touches[0]) _holdTouchY = e.touches[0].clientY; }, { passive: true });
-  window.addEventListener("touchmove", (e) => {
-    if (!HOLD.active || !e.touches || !e.touches[0]) return;
-    if (_holdTouchY - e.touches[0].clientY > 0) e.preventDefault();   // dragging up = scrolling down
-  }, { passive: false });
-  window.addEventListener("keydown", (e) => {
-    if (!HOLD.active) return;
-    if (["ArrowDown", "PageDown", "End", " ", "Spacebar"].includes(e.key)) e.preventDefault();
-  });
-  const skip = document.getElementById("hold-skip");
-  if (skip) skip.addEventListener("click", () => releaseHold(true));
-}
-
 function initScrollama() {
   const scroller = scrollama();
-  initHoldGuards();
 
   // park the globe top-right again whenever the reader returns to the intro
   const introSec = document.querySelector(".intro");
   if (introSec && "IntersectionObserver" in window) {
     new IntersectionObserver((ents) => {
       for (const e of ents) {
-        if (e.isIntersecting && e.intersectionRatio >= 0.55 && MAP && !INTRO.active && currentStep >= 0) {
-          easeToIntroRest(false);
+        if (e.isIntersecting && e.intersectionRatio >= 0.55) {
+          // scrolling back up to the hero re-hides the filter, same as first load
+          const tt = document.getElementById("tech-toggle");
+          if (tt) tt.classList.add("hidden-at-intro");
+          if (MAP && !INTRO.active && currentStep >= 0) easeToIntroRest(false);
         }
       }
     }, { threshold: [0.55] }).observe(introSec);
@@ -983,7 +1254,15 @@ function initScrollama() {
   );
 
   const restart = document.getElementById("restart");
-  if (restart) restart.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  if (restart) restart.addEventListener("click", () => {
+    // A smooth scroll to the top passes back through every step, and step 5's
+    // auto-centre would grab the page and drop the reader on the timeline instead
+    // of the title. Suspend it for the length of the journey.
+    SUPPRESS_AUTOCENTER = true;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    clearTimeout(suppressTimer);
+    suppressTimer = setTimeout(() => { SUPPRESS_AUTOCENTER = false; }, 1600);
+  });
 
   // timeline controls
   const tlPlayBtn = document.getElementById("tl-play");
@@ -1018,7 +1297,7 @@ function initScrollama() {
       if (i === 1) drawHeroChart();
       if (i === 3) { drawMeChart(); animateGulfBlackout(); }
       if (i === 4) drawCodaChart();
-      if (i === 5) { tlEnter(); engageHold(); } else tlLeave();
+      if (i === 5) tlEnter(); else tlLeave();
     })
     .onStepExit((res) => {
       // leaving the timeline step (e.g. scrolling on to the outro) stops playback

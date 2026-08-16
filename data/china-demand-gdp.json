@@ -1,0 +1,288 @@
+{
+  "_meta": {
+    "title": "China: electricity demand vs real GDP, 2000-2025",
+    "sources": [
+      {
+        "name": "Ember - Yearly Electricity Data (2026), via Our World in Data",
+        "url": "https://ember-energy.org/data/yearly-electricity-data/",
+        "field": "electricity demand, terawatt-hours",
+        "retrieved": "2026-04-24",
+        "license": "CC-BY-4.0"
+      },
+      {
+        "name": "World Bank, World Development Indicators",
+        "url": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG",
+        "field": "GDP growth (annual %), indicator NY.GDP.MKTP.KD.ZG",
+        "retrieved": "2026-07-13",
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "method": "Real GDP reconstructed as a chained index (2000=100) by compounding World Bank annual real growth rates, because the source file supplies growth rates rather than levels. Electricity intensity = Ember demand divided by that GDP index, re-indexed to 2000=100.",
+    "why_intensity": "A two-line indexed chart of demand vs GDP is strongly base-year sensitive for this series: the annualised gap through 2025 is +0.01pp from a 2010 base but +1.03pp from a 2019 base. The shape of the intensity curve is invariant to that choice, so it is the defensible visual.",
+    "caveats": [
+      "Intensity mixes two providers (Ember demand, World Bank GDP). Both are annual and calendar-year, but they are not a single harmonised series.",
+      "2025 figures are the latest available and may be revised.",
+      "Electricity intensity is not the same as energy intensity - it excludes direct fuel use, so electrification alone can raise it even where total energy efficiency improves.",
+      "Rising intensity is not automatically bad. Substituting electricity for coal and oil in transport and industry pushes it up while cutting emissions."
+    ],
+    "generated_by": "scripts/2026-07-21-build-demand-gdp.py",
+    "baseYear": 2000
+  },
+  "series": [
+    {
+      "year": 2000,
+      "demandTWh": 1346.8,
+      "demandGrowthPct": null,
+      "gdpGrowthPct": 8.57,
+      "gapPP": null,
+      "intensityIndex": 100.0
+    },
+    {
+      "year": 2001,
+      "demandTWh": 1472.2,
+      "demandGrowthPct": 9.31,
+      "gdpGrowthPct": 8.32,
+      "gapPP": 0.98,
+      "intensityIndex": 100.9
+    },
+    {
+      "year": 2002,
+      "demandTWh": 1645.6,
+      "demandGrowthPct": 11.78,
+      "gdpGrowthPct": 9.24,
+      "gapPP": 2.54,
+      "intensityIndex": 103.3
+    },
+    {
+      "year": 2003,
+      "demandTWh": 1903.2,
+      "demandGrowthPct": 15.65,
+      "gdpGrowthPct": 10.11,
+      "gapPP": 5.54,
+      "intensityIndex": 108.5
+    },
+    {
+      "year": 2004,
+      "demandTWh": 2197.2,
+      "demandGrowthPct": 15.45,
+      "gdpGrowthPct": 10.14,
+      "gapPP": 5.31,
+      "intensityIndex": 113.7
+    },
+    {
+      "year": 2005,
+      "demandTWh": 2494.1,
+      "demandGrowthPct": 13.51,
+      "gdpGrowthPct": 11.45,
+      "gapPP": 2.06,
+      "intensityIndex": 115.8
+    },
+    {
+      "year": 2006,
+      "demandTWh": 2858.8,
+      "demandGrowthPct": 14.63,
+      "gdpGrowthPct": 12.68,
+      "gapPP": 1.95,
+      "intensityIndex": 117.8
+    },
+    {
+      "year": 2007,
+      "demandTWh": 3271.2,
+      "demandGrowthPct": 14.43,
+      "gdpGrowthPct": 14.15,
+      "gapPP": 0.27,
+      "intensityIndex": 118.1
+    },
+    {
+      "year": 2008,
+      "demandTWh": 3483.0,
+      "demandGrowthPct": 6.47,
+      "gdpGrowthPct": 9.67,
+      "gapPP": -3.2,
+      "intensityIndex": 114.6
+    },
+    {
+      "year": 2009,
+      "demandTWh": 3703.3,
+      "demandGrowthPct": 6.33,
+      "gdpGrowthPct": 9.41,
+      "gapPP": -3.08,
+      "intensityIndex": 111.4
+    },
+    {
+      "year": 2010,
+      "demandTWh": 4193.6,
+      "demandGrowthPct": 13.24,
+      "gdpGrowthPct": 10.59,
+      "gapPP": 2.65,
+      "intensityIndex": 114.1
+    },
+    {
+      "year": 2011,
+      "demandTWh": 4700.3,
+      "demandGrowthPct": 12.08,
+      "gdpGrowthPct": 9.46,
+      "gapPP": 2.62,
+      "intensityIndex": 116.8
+    },
+    {
+      "year": 2012,
+      "demandTWh": 4976.8,
+      "demandGrowthPct": 5.88,
+      "gdpGrowthPct": 7.86,
+      "gapPP": -1.98,
+      "intensityIndex": 114.7
+    },
+    {
+      "year": 2013,
+      "demandTWh": 5420.4,
+      "demandGrowthPct": 8.91,
+      "gdpGrowthPct": 7.78,
+      "gapPP": 1.14,
+      "intensityIndex": 115.9
+    },
+    {
+      "year": 2014,
+      "demandTWh": 5783.0,
+      "demandGrowthPct": 6.69,
+      "gdpGrowthPct": 7.46,
+      "gapPP": -0.77,
+      "intensityIndex": 115.0
+    },
+    {
+      "year": 2015,
+      "demandTWh": 5802.1,
+      "demandGrowthPct": 0.33,
+      "gdpGrowthPct": 6.98,
+      "gapPP": -6.65,
+      "intensityIndex": 107.9
+    },
+    {
+      "year": 2016,
+      "demandTWh": 6120.4,
+      "demandGrowthPct": 5.49,
+      "gdpGrowthPct": 6.77,
+      "gapPP": -1.29,
+      "intensityIndex": 106.6
+    },
+    {
+      "year": 2017,
+      "demandTWh": 6591.4,
+      "demandGrowthPct": 7.69,
+      "gdpGrowthPct": 6.89,
+      "gapPP": 0.8,
+      "intensityIndex": 107.4
+    },
+    {
+      "year": 2018,
+      "demandTWh": 7150.9,
+      "demandGrowthPct": 8.49,
+      "gdpGrowthPct": 6.76,
+      "gapPP": 1.73,
+      "intensityIndex": 109.1
+    },
+    {
+      "year": 2019,
+      "demandTWh": 7486.6,
+      "demandGrowthPct": 4.69,
+      "gdpGrowthPct": 6.07,
+      "gapPP": -1.37,
+      "intensityIndex": 107.7
+    },
+    {
+      "year": 2020,
+      "demandTWh": 7762.0,
+      "demandGrowthPct": 3.68,
+      "gdpGrowthPct": 2.34,
+      "gapPP": 1.34,
+      "intensityIndex": 109.1
+    },
+    {
+      "year": 2021,
+      "demandTWh": 8520.0,
+      "demandGrowthPct": 9.77,
+      "gdpGrowthPct": 8.57,
+      "gapPP": 1.19,
+      "intensityIndex": 110.3
+    },
+    {
+      "year": 2022,
+      "demandTWh": 8835.8,
+      "demandGrowthPct": 3.71,
+      "gdpGrowthPct": 3.13,
+      "gapPP": 0.57,
+      "intensityIndex": 110.9
+    },
+    {
+      "year": 2023,
+      "demandTWh": 9439.4,
+      "demandGrowthPct": 6.83,
+      "gdpGrowthPct": 5.42,
+      "gapPP": 1.42,
+      "intensityIndex": 112.4
+    },
+    {
+      "year": 2024,
+      "demandTWh": 10069.9,
+      "demandGrowthPct": 6.68,
+      "gdpGrowthPct": 4.96,
+      "gapPP": 1.72,
+      "intensityIndex": 114.3
+    },
+    {
+      "year": 2025,
+      "demandTWh": 10563.9,
+      "demandGrowthPct": 4.91,
+      "gdpGrowthPct": 4.96,
+      "gapPP": -0.05,
+      "intensityIndex": 114.2
+    }
+  ],
+  "phases": [
+    {
+      "from": 2000,
+      "to": 2007,
+      "label": "The industrial climb",
+      "note": "Heavy industry drove electricity up faster than the economy.",
+      "intensityFrom": 100.0,
+      "intensityTo": 118.1,
+      "avgDemandGrowthPct": 13.54,
+      "avgGdpGrowthPct": 10.58,
+      "avgGapPP": 2.66
+    },
+    {
+      "from": 2011,
+      "to": 2016,
+      "label": "The efficiency decade",
+      "note": "Electricity grew more slowly than GDP. The textbook decoupling story.",
+      "intensityFrom": 116.8,
+      "intensityTo": 106.6,
+      "avgDemandGrowthPct": 6.56,
+      "avgGdpGrowthPct": 7.72,
+      "avgGapPP": -1.16
+    },
+    {
+      "from": 2017,
+      "to": 2024,
+      "label": "Re-coupling",
+      "note": "Intensity turns back up as EVs, data centres, cooling and clean-tech manufacturing pull hard on the grid.",
+      "intensityFrom": 107.4,
+      "intensityTo": 114.3,
+      "avgDemandGrowthPct": 6.44,
+      "avgGdpGrowthPct": 5.52,
+      "avgGapPP": 0.92
+    }
+  ],
+  "headline": {
+    "peak2007": 118.1,
+    "trough2016": 106.6,
+    "latest2025": 114.2,
+    "value2024": 114.3,
+    "gap2024PP": 1.72,
+    "gap2025PP": -0.05,
+    "avgGap2020_2025PP": 1.03,
+    "avgGap2001_2010PP": 1.5,
+    "demand2025TWh": 10563.9,
+    "demand2000TWh": 1346.8
+  }
+}
