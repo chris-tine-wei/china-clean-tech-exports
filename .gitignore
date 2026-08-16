@@ -1,0 +1,62 @@
+# Raw Ember dataset (large; re-download from Ember if needed to regenerate data)
+data/clean_tech_exports_full_release_monthly.csv
+data/clean_tech_exports_full_release_monthly_lower.csv
+
+# Other raw source data. The derived JSON that the pages actually fetch is
+# committed; these are only inputs to scripts/ and add ~520KB for nothing.
+data/API_NY.GDP.MKTP.KD.ZG_DS2_en_csv_v2_57.csv
+data/Metadata_*_API_NY.GDP.MKTP.KD.ZG_DS2_en_csv_v2_57.csv
+data/electricity-demand.csv
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# LinkedIn drafts (personal, keep out of the public repo)
+linkedin/
+
+# Internal working notes. Useful while building, noise in a public repo.
+CLAUDE.md
+README-public-draft.md
+2026-*-design-audit*.md
+2026-*-go-live-and-recording.md
+2026-*-clean-tech-exports-project-description.md
+Screenshots/
+
+# Local dev helpers. serve.bat and serve.py are kept: they are how anyone runs
+# this locally, and the README points at them.
+_server.py
+allow-firewall.bat
+share.bat
+2026-07-08-deploy.bat
+2026-07-08-repair-and-first-push.bat
+
+# Editor/version backups — keep dev cruft out of the public repo
+*.bak
+*.bak[0-9]*
+
+# Large local binary (tunnel helper) — not part of the site
+cloudflared.exe
+
+# Node deps — only ever installed locally to run the Impeccable detector,
+# never part of the deployed site
+node_modules/
+package-lock.json
+
+# Dated working backups (*.bak-pre-polish, *.bak-pre-layout etc). The existing
+# *.bak and *.bak[0-9]* patterns miss these, so they were queued for the push.
+*.bak-*
+
+# Staging area for files pending manual deletion. Held 69MB including a 57MB CSV,
+# which would have tripped GitHub's file-size warning on the first push.
+_to_delete/
+
+# Reference PDF downloaded from Ember. Cited by URL in the piece, no need to
+# redistribute the file itself.
+ember/
