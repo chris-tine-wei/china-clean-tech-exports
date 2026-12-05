@@ -60,3 +60,9 @@ _to_delete/
 # Reference PDF downloaded from Ember. Cited by URL in the piece, no need to
 # redistribute the file itself.
 ember/
+
+# 2026-12-05: November Ember release, today's data backups, generated tidy table
+data/clean_tech_exports_full_release_monthly_Nov.csv
+data/clean_tech_exports_full_release_monthly_lower_Nov.csv
+data/2026-12-05-pre-nov-backup/
+data/2026-06-17-reshaped-solar-by-destination.csv

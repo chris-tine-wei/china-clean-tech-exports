@@ -1,10 +1,11 @@
 {
  "_meta": {
-  "source": "Ember — China Cleantech Export Data (imports) + European Electricity Review 2026 (milestones)",
+  "source": "Ember: China Cleantech Export Data (imports) + European Electricity Review 2026 (milestones)",
   "source_url": "https://ember-energy.org/data/china-cleantech-export-data/",
   "license": "CC-BY-4.0",
   "units": "USD millions, trailing 12 months",
-  "note": "Battery/EV import values and monthly series are from the Ember China Cleantech Export dataset. Milestones are stated in the Ember European Electricity Review 2026. EV figures shown only where the country is in the EV top-30 dataset."
+  "note": "Battery/EV import values and monthly series are from the Ember China Cleantech Export dataset. Milestones are stated in the Ember European Electricity Review 2026. EV figures shown only where the country is in the EV top-30 dataset. Rebuilt 2026-12-05 on the November 2026 release; trailing 12 months = Nov 2025 to Oct 2026.",
+  "population_source": "Eurostat, population on 1 January 2025"
  },
  "months": [
   "2025-01-01",
@@ -22,7 +23,13 @@
   "2026-01-01",
   "2026-02-01",
   "2026-03-01",
-  "2026-04-01"
+  "2026-04-01",
+  "2026-05-01",
+  "2026-06-01",
+  "2026-07-01",
+  "2026-08-01",
+  "2026-09-01",
+  "2026-10-01"
  ],
  "countries": [
   {
@@ -32,9 +39,9 @@
     51.17
    ],
    "headline": "Solar overtook gas",
-   "milestone": "Solar overtook gas in 2025 — yet Germany still wasted ~9.6 TWh of wind and solar to curtailment. It co-leads the EU battery pipeline: the prime candidate for storage.",
-   "battery12mo": 14054.2,
-   "ev12mo": 3397.6,
+   "milestone": "Solar overtook gas in 2025. Even so, Germany wasted about 9.6 TWh of wind and solar to curtailment. It co-leads the EU battery pipeline, which makes it the prime candidate for storage.",
+   "battery12mo": 14850.6,
+   "ev12mo": 4450.1,
    "batterySeries": [
     960,
     852,
@@ -44,14 +51,20 @@
     1108,
     1257,
     1417,
-    1138,
+    1139,
     1021,
     968,
     1158,
     1259,
     978,
     1264,
-    1249
+    1249,
+    1166,
+    1223,
+    1328,
+    1364,
+    1437,
+    1458
    ],
    "evSeries": [
     142,
@@ -69,8 +82,16 @@
     282,
     346,
     437,
-    348
-   ]
+    348,
+    295,
+    411,
+    300,
+    514,
+    612,
+    424
+   ],
+   "population": 83577100,
+   "batteryPerPerson": 178
   },
   {
    "name": "Netherlands",
@@ -79,9 +100,9 @@
     52.13
    ],
    "headline": "Clean power passed fossil",
-   "milestone": "Wind and solar overtook fossil fuels for the first time in 2025, powered by a 31% jump in solar.",
-   "battery12mo": 5669.2,
-   "ev12mo": 1203.2,
+   "milestone": "Wind and solar overtook fossil fuels for the first time in 2025, powered by a 31% jump in solar. Rotterdam is a port of entry, so some of these batteries move on to other countries.",
+   "battery12mo": 7339.2,
+   "ev12mo": 1895.4,
    "batterySeries": [
     184,
     157,
@@ -97,8 +118,14 @@
     359,
     462,
     453,
-    636,
-    839
+    635,
+    839,
+    585,
+    764,
+    686,
+    659,
+    780,
+    808
    ],
    "evSeries": [
     94,
@@ -116,8 +143,16 @@
     102,
     100,
     79,
-    145
-   ]
+    145,
+    131,
+    144,
+    199,
+    120,
+    210,
+    496
+   ],
+   "population": 18044000,
+   "batteryPerPerson": 407
   },
   {
    "name": "France",
@@ -127,7 +162,7 @@
    ],
    "headline": "75+ TWh wind & solar",
    "milestone": "Wind and solar generation topped 75 TWh in 2025, complementing a nuclear-heavy grid.",
-   "battery12mo": 2230.3,
+   "battery12mo": 2133.0,
    "ev12mo": null,
    "batterySeries": [
     80,
@@ -145,9 +180,17 @@
     222,
     172,
     272,
-    146
+    146,
+    171,
+    123,
+    153,
+    182,
+    142,
+    203
    ],
-   "evSeries": null
+   "evSeries": null,
+   "population": 68635900,
+   "batteryPerPerson": 31
   },
   {
    "name": "Hungary",
@@ -156,8 +199,8 @@
     47.16
    ],
    "headline": "EU’s top solar share · 28%",
-   "milestone": "The highest solar share in the EU — 28% of the country’s electricity.",
-   "battery12mo": 1963.6,
+   "milestone": "The highest solar share in the EU: 28% of the country’s electricity.",
+   "battery12mo": 3324.7,
    "ev12mo": null,
    "batterySeries": [
     86,
@@ -175,9 +218,17 @@
     272,
     156,
     234,
-    181
+    181,
+    232,
+    243,
+    339,
+    417,
+    439,
+    422
    ],
-   "evSeries": null
+   "evSeries": null,
+   "population": 9539500,
+   "batteryPerPerson": 349
   },
   {
    "name": "Spain",
@@ -187,25 +238,31 @@
    ],
    "headline": "Record 22% solar",
    "milestone": "Solar hit a record 22% of power. After April’s Iberian blackout, Spain fast-tracked new rules to build batteries.",
-   "battery12mo": 1736.7,
-   "ev12mo": 2714.7,
+   "battery12mo": 2029.0,
+   "ev12mo": 3756.1,
    "batterySeries": [
     101,
     70,
     114,
     123,
     167,
-    92,
+    93,
     118,
     168,
-    254,
+    253,
     160,
     97,
     99,
     117,
     107,
     204,
-    154
+    153,
+    131,
+    129,
+    147,
+    209,
+    245,
+    390
    ],
    "evSeries": [
     119,
@@ -219,12 +276,20 @@
     192,
     157,
     151,
-    246,
+    247,
     330,
     282,
     215,
-    280
-   ]
+    280,
+    271,
+    314,
+    348,
+    391,
+    536,
+    391
+   ],
+   "population": 49078000,
+   "batteryPerPerson": 41
   },
   {
    "name": "Poland",
@@ -234,17 +299,17 @@
    ],
    "headline": "Coal down to 51%",
    "milestone": "Coal fell to a record-low 51% of power. Poland now co-leads the EU battery pipeline with Germany.",
-   "battery12mo": 1483.6,
-   "ev12mo": 1355,
+   "battery12mo": 2061.9,
+   "ev12mo": 1255.5,
    "batterySeries": [
     61,
     52,
-    72,
+    71,
     69,
     54,
     86,
     74,
-    118,
+    117,
     150,
     134,
     87,
@@ -252,7 +317,13 @@
     149,
     140,
     196,
-    180
+    180,
+    155,
+    194,
+    172,
+    192,
+    278,
+    204
    ],
    "evSeries": [
     41,
@@ -270,8 +341,16 @@
     96,
     127,
     70,
-    100
-   ]
+    100,
+    110,
+    100,
+    101,
+    165,
+    90,
+    77
+   ],
+   "population": 36497500,
+   "batteryPerPerson": 56
   },
   {
    "name": "Bulgaria",
@@ -280,8 +359,8 @@
     42.7
    ],
    "headline": "Wind & solar above 20%",
-   "milestone": "Wind and solar climbed above 20% — closing in on overtaking fossil fuels.",
-   "battery12mo": 1464.2,
+   "milestone": "Wind and solar climbed above 20%, closing in on fossil fuels.",
+   "battery12mo": 1380.7,
    "ev12mo": null,
    "batterySeries": [
     20,
@@ -299,9 +378,17 @@
     55,
     102,
     190,
-    112
+    112,
+    80,
+    14,
+    97,
+    113,
+    39,
+    19
    ],
-   "evSeries": null
+   "evSeries": null,
+   "population": 6437400,
+   "batteryPerPerson": 214
   },
   {
    "name": "Belgium",
@@ -311,8 +398,8 @@
    ],
    "headline": "Europe’s EV gateway",
    "milestone": "An exceptionally sunny start to 2025 lifted solar output 26%. Belgium is also the EU’s top gateway for Chinese EVs.",
-   "battery12mo": 1133.1,
-   "ev12mo": 7830.1,
+   "battery12mo": 1319.5,
+   "ev12mo": 10049.8,
    "batterySeries": [
     67,
     54,
@@ -329,7 +416,13 @@
     104,
     59,
     114,
-    116
+    116,
+    106,
+    122,
+    136,
+    129,
+    151,
+    154
    ],
    "evSeries": [
     649,
@@ -347,8 +440,16 @@
     779,
     502,
     809,
-    1086
-   ]
+    1086,
+    593,
+    1137,
+    1185,
+    1056,
+    940,
+    1151
+   ],
+   "population": 11900100,
+   "batteryPerPerson": 111
   },
   {
    "name": "Italy",
@@ -357,9 +458,9 @@
     41.87
    ],
    "headline": "EU battery leader",
-   "milestone": "The EU’s battery leader — about 1.9 GW, a fifth of all EU capacity, up 40% in 2025. Its batteries are starting to cover the evening gas peak.",
-   "battery12mo": 676.6,
-   "ev12mo": 1887.3,
+   "milestone": "The EU’s battery leader, with about 1.9 GW, a fifth of all EU capacity, up 40% in 2025. Its batteries are starting to cover the evening gas peak.",
+   "battery12mo": 1022.7,
+   "ev12mo": 2889.2,
    "batterySeries": [
     30,
     17,
@@ -367,7 +468,7 @@
     36,
     30,
     44,
-    40,
+    39,
     34,
     67,
     29,
@@ -376,12 +477,18 @@
     76,
     71,
     100,
-    71
+    71,
+    137,
+    57,
+    46,
+    64,
+    151,
+    135
    ],
    "evSeries": [
     85,
     24,
-    24,
+    25,
     93,
     93,
     99,
@@ -394,8 +501,16 @@
     185,
     292,
     192,
-    209
-   ]
+    209,
+    272,
+    215,
+    263,
+    278,
+    403,
+    235
+   ],
+   "population": 58934200,
+   "batteryPerPerson": 17
   }
  ]
 }

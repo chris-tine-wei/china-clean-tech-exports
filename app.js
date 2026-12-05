@@ -22,12 +22,12 @@ const dispName = (n) => SHORT_NAME[n] || n;
 
 // Camera framing per narrative step
 const STEPS = [
-  { center: [46, 18], zoom: 1.5,  pitch: 0,  filter: "all",         label: "global" },
+  { center: [46, 18], zoom: 1.5,  pitch: 0,  filter: "all",         label: "global",   mCenter: [80, 28], mZoom: 0.95 },
   { center: [21, 4],  zoom: 2.45, pitch: 15, filter: "Africa",      label: "africa" },
   { center: [26, 7],  zoom: 2.15, pitch: 10, filter: "Africa",      label: "drivers" },
   { center: [49, 26], zoom: 3.0,  pitch: 20, filter: "Middle East", label: "mideast" },
-  { center: [60, 16], zoom: 1.65, pitch: 0,  filter: "dim",         label: "coda" },
-  { center: [20, 6],  zoom: 1.72, pitch: 0,  filter: "all",         label: "timeline" },   // centred on Africa: the chapter says "watch Africa"
+  { center: [60, 16], zoom: 1.65, pitch: 0,  filter: "dim",         label: "coda",     mCenter: [80, 22], mZoom: 0.95 },
+  { center: [20, 6],  zoom: 1.72, pitch: 0,  filter: "all",         label: "timeline", mCenter: [55, 15], mZoom: 0.95 },   // centred on Africa: the chapter says "watch Africa"
 ];
 
 let MAP, FLOWS, CENTROIDS, ORIGIN, ARC_FC, MONTHLY;
@@ -58,6 +58,7 @@ function fc(features) {
 }
 // great-circle line between two [lon,lat] points (slerp), with longitude
 // unwrapping so arcs that cross the antimeridian draw without a seam.
+const POLE_EASE_FROM = 70, POLE_EASE_TO = 82;
 function greatCircleLine(from, to, n = 64) {
   const rad = (d) => (d * Math.PI) / 180;
   const deg = (r) => (r * 180) / Math.PI;
@@ -78,7 +79,14 @@ function greatCircleLine(from, to, n = 64) {
       const a = Math.sin((1 - t) * om) / so, b = Math.sin(t * om) / so;
       x = a * v1[0] + b * v2[0]; y = a * v1[1] + b * v2[1]; z = a * v1[2] + b * v2[2];
     }
-    const lat = deg(Math.atan2(z, Math.hypot(x, y)));
+    let lat = deg(Math.atan2(z, Math.hypot(x, y)));
+    // Mapbox cannot draw lines above about 85 degrees, so routes that pass near a
+    // pole (China to Colombia peaks at 88) got squashed into a teal wedge. Ease
+    // anything above 70 degrees into the 70 to 82 band: smooth, no kink, invisible.
+    if (Math.abs(lat) > POLE_EASE_FROM) {
+      const sgn = Math.sign(lat);
+      lat = sgn * (POLE_EASE_FROM + (Math.abs(lat) - POLE_EASE_FROM) * (POLE_EASE_TO - POLE_EASE_FROM) / (90 - POLE_EASE_FROM));
+    }
     let lon = deg(Math.atan2(y, x));
     if (prevLon !== null) {
       while (lon - prevLon > 180) lon -= 360;
@@ -222,6 +230,7 @@ function applyWeights(stepIdx) {
     ft.properties.inset = inSet ? 1 : 0;
   }
   if (MAP && MAP.getSource("arcs")) MAP.getSource("arcs").setData(ARC_FC);
+  renderLegend(max, "12mo");
 }
 
 // build moving particle positions for the current phase, along the active arcs only
@@ -248,7 +257,10 @@ function updateParticles(phase) {
 // left padding so the map's focal point sits to the RIGHT of the text column
 function mapPadding() {
   const mobile = window.innerWidth <= 680;
-  return { left: mobile ? 0 : Math.min(window.innerWidth * 0.30, 340), top: 0, right: 0, bottom: 0 };
+  // on phones the step card covers the lower half, so lift the focal point above it
+  return mobile
+    ? { left: 0, top: 0, right: 0, bottom: Math.round(window.innerHeight * 0.38) }
+    : { left: Math.min(window.innerWidth * 0.30, 340), top: 0, right: 0, bottom: 0 };
 }
 
 // the intro parks the globe in the top-right so it doesn't clash with the centred title
@@ -325,24 +337,37 @@ function updatePills(tech) {
   });
 }
 
-// solar keeps its original hand-written legend; other techs get generic wording
-// (no GW estimate — that ~$0.10/W convention is solar-only)
-function setLegendForTech(tech) {
+// The legend draws the same marks the map draws: three line swatches at the map's
+// real core width and glow, labelled with the dollar value that produces that width.
+// Arc width is sqrt(value / max), so the labels are recomputed whenever max changes
+// (each step's region filter, each tech, and the per-month timeline scale).
+const LEGEND_W = [1, 0.6, 0.3];            // widths shown, as a share of the widest arc
+let LEGEND_STATE = { max: 0, mode: "12mo" };
+function fmtUSDm(m) {                       // input is US$ millions
+  if (m >= 1000) { const b = m / 1000; return "$" + (b >= 10 ? Math.round(b) : (Math.round(b * 10) / 10)) + "B"; }
+  if (m >= 100) return "$" + Math.round(m / 10) * 10 + "M";
+  if (m >= 10) return "$" + Math.round(m) + "M";
+  return "$" + (Math.round(m * 10) / 10) + "M";
+}
+function setLegendForTech() { renderLegend(LEGEND_STATE.max, LEGEND_STATE.mode, true); }
+function renderLegend(max, mode, force) {
   const lg = document.getElementById("legend");
-  if (!lg) return;
-  if (SOLAR_LEGEND_HTML === null) SOLAR_LEGEND_HTML = lg.innerHTML;   // snapshot the solar legend once
-  if (tech === "solar") { lg.innerHTML = SOLAR_LEGEND_HTML; return; }
-  const label = TECH_LABEL[tech];
+  if (!lg || !(max > 0)) return;
+  if (!force && max === LEGEND_STATE.max && mode === LEGEND_STATE.mode && lg.dataset.tech === ACTIVE.tech) return;
+  LEGEND_STATE = { max, mode };
+  lg.dataset.tech = ACTIVE.tech;
+  const label = TECH_LABEL[ACTIVE.tech] || "solar";
+  const rows = LEGEND_W.map((w) => {
+    const core = Math.max(1, 2.6 * w), glow = Math.round(22 * w * 0.5);
+    return '<div class="lg-row"><span class="lg-sw" style="height:' + core.toFixed(1) + 'px;box-shadow:0 0 ' + glow + 'px ' + Math.round(glow / 3) + 'px rgba(47,230,214,' + (0.18 + 0.24 * w).toFixed(2) + ');opacity:' + (0.5 + 0.45 * w).toFixed(2) + '"></span><b>' + fmtUSDm(max * w * w) + '</b></div>';
+  }).join("");
+  const when = mode === "month" ? "in a single month" : "over the last 12 months";
+  const gw = (ACTIVE.tech === "solar" && mode === "12mo") ? " At about $0.10 per watt, $100M is roughly 1 GW of panels." : "";
   lg.innerHTML =
     '<div class="lg-eyebrow">How to read this</div>' +
-    '<div class="lg-title">Each arc is one country’s Chinese ' + label + '</div>' +
-    '<div class="bars">' +
-      '<span class="bar"><i style="height:8px"></i><b>less</b></span>' +
-      '<span class="bar"><i style="height:15px"></i><b></b></span>' +
-      '<span class="bar"><i style="height:22px"></i><b></b></span>' +
-      '<span class="bar"><i style="height:26px"></i><b>more</b></span>' +
-    '</div>' +
-    '<div class="lg-note">Thicker, brighter arcs carry more US$ of Chinese ' + label + '. Last 12 months.</div>';
+    '<div class="lg-title">Each arc runs from China to one importing country</div>' +
+    '<div class="lg-rows">' + rows + '</div>' +
+    '<div class="lg-note">Width shows US$ of ' + label + ' bought ' + when + '.' + gw + '</div>';
 }
 
 async function switchTech(tech) {
@@ -780,7 +805,10 @@ function gotoStep(i, immediate) {
   // the tech filter earns its place once the reader is past the opening fact;
   // on the hero it is just an unexplained control strip under the titlebar
   const techToggle = document.getElementById("tech-toggle");
-  if (techToggle) techToggle.classList.toggle("hidden-at-intro", i < 1);
+  // Pills appear only from See It Move on. The story steps describe solar, so a
+  // reader who picked EV and scrolled back up would see text and map disagree.
+  if (techToggle) techToggle.classList.toggle("hidden-at-intro", i < 5);
+  if (i < 5 && ACTIVE.tech !== "solar") switchTech("solar");
 
   // the arc-width legend only makes sense while arcs are the story (steps 0–2)
   setLegend(s.filter);
@@ -838,9 +866,10 @@ function gotoStep(i, immediate) {
         ["interpolate", ["linear"], ["get", "w"], 0, 0, 0.05, dark ? 0.22 : 0.5, 1, dark ? 0.45 : 0.95]);
     }
 
+    const narrow = window.innerWidth <= 680;
     MAP.flyTo({
-      center: s.center,
-      zoom: s.zoom,
+      center: narrow && s.mCenter ? s.mCenter : s.center,
+      zoom: narrow && s.mZoom ? s.mZoom : s.zoom,
       pitch: s.pitch,
       bearing: 0,          // reset: the site step rotates the camera, the globe steps don't
       padding: mapPadding(),
@@ -927,12 +956,21 @@ function setTimelineMonth(m) {
     if (MAP && MAP.getSource("arcs")) MAP.getSource("arcs").setData(ARC_FC);
   }
   const spikeIdx = MONTHLY.months.indexOf("2026-03-01");
-  const sm = document.querySelector("#tl-stamp .tl-stamp-month");
-  if (sm) sm.textContent = fmtMonth(MONTHLY.months[m]);
-  const stamp = document.getElementById("tl-stamp");
-  if (stamp) stamp.classList.toggle("spike", m === spikeIdx);
+  const tm = document.getElementById("tl-month");
+  // the March flare, the 2.2x badge and the region multipliers are solar figures,
+  // so they only appear on the solar layer
+  const spikeOn = m === spikeIdx && ACTIVE.tech === "solar";
+  if (tm) { tm.textContent = fmtMonth(MONTHLY.months[m]); tm.classList.toggle("spike", spikeOn); }
+  renderLegend(MONTHLY.max, "month");
+  const te = document.getElementById("tl-event");
+  if (te) {
+    const ev = ACTIVE.tech === "solar" ? TL_EVENTS.find((e) => e.date.slice(0, 7) + "-01" === MONTHLY.months[m]) : null;
+    te.innerHTML = ev ? "<b>" + ev.day + "</b><span>" + ev.label + "</span>" : "";
+    te.classList.toggle("on", !!ev);
+    te.classList.toggle("inferred", !!ev && !ev.sourced);
+  }
   // the spike look belongs to the spike frame, so pausing on March keeps it up
-  if (m === spikeIdx) { setFlare(true); showSpikeBadge(m); }
+  if (spikeOn) { setFlare(true); showSpikeBadge(m); }
   else { setFlare(false); hideSpikeBadge(); }
   drawScrubber();
 }
@@ -1116,6 +1154,19 @@ function setFlare(on) {
 }
 
 // trend sparkline scrubber: total monthly solar exports, elapsed fill, March tick, playhead
+// Dated events on the solar timeline. Rebate dates are sourced fact (teal); the
+// Hormuz dates are context the copy treats as inference (grey). Labels name the
+// event only and never claim a cause.
+const TL_EVENTS = [
+  { date: "2026-01-09", day: "Jan 9", label: "Rebate cut announced", sourced: true },
+  { date: "2026-02-28", day: "Feb 28", label: "Strait of Hormuz closes", sourced: false },
+  { date: "2026-04-01", day: "Apr 1", label: "Rebate ends", sourced: true },
+  { date: "2026-06-17", day: "Jun 17", label: "Ceasefire", sourced: false },
+];
+function eventPos(ev) {               // fractional month index, e.g. Feb 28 ~ Feb + 0.9
+  const mi = MONTHLY.months.indexOf(ev.date.slice(0, 7) + "-01");
+  return mi < 0 ? -1 : mi + (+ev.date.slice(8, 10) - 1) / 31;
+}
 function drawScrubber() {
   const cv = document.getElementById("tl-canvas");
   if (!cv || !MONTHLY) return;
@@ -1156,6 +1207,22 @@ function drawScrubber() {
   ctx.beginPath();
   data.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))));
   ctx.strokeStyle = "rgba(122,240,230,0.5)"; ctx.lineWidth = 1.5; ctx.stroke();
+  // event pins: short ticks rising from the baseline (solar layer only)
+  if (ACTIVE.tech === "solar") {
+    for (const ev of TL_EVENTS) {
+      const p = eventPos(ev);
+      if (p < 0) continue;
+      const ex = padX + (p / (n - 1)) * (w - 2 * padX);
+      const passed = p <= tlMonth + 0.99;
+      ctx.strokeStyle = ev.sourced
+        ? (passed ? "rgba(47,230,214,0.95)" : "rgba(47,230,214,0.45)")
+        : (passed ? "rgba(178,193,214,0.9)" : "rgba(178,193,214,0.4)");
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ex, h - padB); ctx.lineTo(ex, h - padB - 9); ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath(); ctx.arc(ex, h - padB - 10, 1.8, 0, 7); ctx.fill();
+    }
+  }
   // playhead
   const px = X(tlMonth);
   ctx.strokeStyle = "#2fe6d6"; ctx.lineWidth = 2;
@@ -1470,3 +1537,14 @@ function drawCodaChart() {
     { data: wbc["EVs"] || [], color: "#f4a93b" },
   ], FLOWS.months);
 }
+
+/* ------------------------------------------------------- end-screen dimming */
+// Dim the globe once the reader reaches the closing section, so the bridge card
+// and the closing line read as the end of the story rather than more map.
+(function initOutroDim() {
+  const outro = document.querySelector(".outro");
+  if (!outro || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver((ents) => {
+    for (const e of ents) document.documentElement.classList.toggle("at-outro", e.isIntersecting);
+  }, { rootMargin: "0px 0px -35% 0px" }).observe(outro);
+})();

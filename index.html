@@ -46,7 +46,7 @@
         "description": "One Chinese tax deadline moved the world's solar trade in a single month. An interactive flow map on Ember data: Africa tripled, the Gulf fell, and only one region went the other way.",
         "image": "https://chris-tine-wei.github.io/china-clean-tech-exports/cover-image.png",
         "datePublished": "2026-06-17",
-        "dateModified": "2026-08-14",
+        "dateModified": "2026-12-05",
         "inLanguage": "en",
         "author": { "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#christine" },
         "publisher": { "@id": "https://chris-tine-wei.github.io/china-clean-tech-exports/#christine" },
@@ -106,7 +106,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="China's Clean Tech Exports: a flow map" />
-  <meta name="twitter:description" content="An interactive flow map of China's solar exports, built on Ember data through June 2026." />
+  <meta name="twitter:description" content="An interactive flow map of China's solar exports, built on Ember data through October 2026." />
   <meta name="twitter:image" content="https://chris-tine-wei.github.io/china-clean-tech-exports/cover-image.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -160,12 +160,12 @@
     <span class="sb-lab">World solar exports<br/>Feb to Mar 2026</span>
   </div>
 
-  <div id="tl-stamp" aria-hidden="true">
-    <div class="tl-stamp-month">Jan 2025</div>
-  </div>
-
   <div id="timeline" aria-hidden="true">
     <button id="tl-play" type="button" aria-label="Play or pause the timeline">❚❚</button>
+    <div class="tl-readout">
+      <div id="tl-month" class="tl-month" aria-live="off">Jan 2025</div>
+      <div id="tl-event" class="tl-event" aria-live="polite"></div>
+    </div>
     <div class="tl-scrub">
       <canvas id="tl-canvas" role="img" aria-label="Monthly solar export trend; drag to scrub through the months"></canvas>
       <div class="tl-years"><span>2025</span><span>2026</span></div>
@@ -176,24 +176,14 @@
     <button class="dot" data-go="0" aria-label="Step 1: The Fact"><span></span><em>The Fact</em></button>
     <button class="dot" data-go="1" aria-label="Step 2: The Spike"><span></span><em>The Spike</em></button>
     <button class="dot" data-go="2" aria-label="Step 3: Why It Happened"><span></span><em>Why It Happened</em></button>
-    <button class="dot" data-go="3" aria-label="Step 4: Gulf Goes Dark"><span></span><em>Gulf Goes Dark</em></button>
+    <button class="dot" data-go="3" aria-label="Step 4: The Gulf"><span></span><em>The Gulf</em></button>
     <button class="dot" data-go="4" aria-label="Step 5: Bigger Picture"><span></span><em>Bigger Picture</em></button>
     <button class="dot" data-go="5" aria-label="Step 6: See It Move"><span></span><em>See It Move</em></button>
   </nav>
 
-  <div class="legend" id="legend">
-    <div class="lg-eyebrow">How to read this</div>
-    <div class="lg-title">Each arc is one country's Chinese solar</div>
-    <!-- Bars are labelled in US$ because US$ is what sizes the arcs. The GW
-         conversion stays in the note: useful context, but it is not the encoding. -->
-    <div class="bars">
-      <span class="bar"><i style="height:8px"></i><b>$100M</b></span>
-      <span class="bar"><i style="height:15px"></i><b>$500M</b></span>
-      <span class="bar"><i style="height:22px"></i><b>$1.5B</b></span>
-      <span class="bar"><i style="height:26px"></i><b>$3B+</b></span>
-    </div>
-    <div class="lg-note">Thicker, brighter arcs carry more US$ of Chinese solar, over the last 12 months. At roughly $0.10 per watt, $100M is about 1 GW of panels.</div>
-  </div>
+  <!-- Filled by renderLegend() in app.js: line swatches at the map's real widths,
+       labelled in US$ from the current width scale. -->
+  <div class="legend" id="legend"></div>
 
   <!-- Attribution only. The units and the GW assumption used to be repeated here and
        in the legend note directly above; the legend is where they belong, next to the
@@ -205,7 +195,7 @@
   <div id="scrolly">
     <section class="intro">
       <h1>Africa <span class="glow">tripled</span> its<br/>solar imports<br/>in a single month</h1>
-      <p class="standfirst">Nearly all of them came from China, which makes four in five of the world's panels. In March 2026 the map of who buys them redrew itself. Africa surged. The Gulf went quiet.</p>
+      <p class="standfirst">Nearly all of them came from China, which makes more than 80% of the world's solar equipment.<a class="cite" href="https://www.iea.org/reports/solar-pv-global-supply-chains/executive-summary" target="_blank" rel="noopener" aria-label="Source: IEA, Solar PV Global Supply Chains, 2022">1</a> In March 2026, a Chinese tax deadline pulled solar orders forward across the world. For Africa, it was the biggest month on record. Then the Gulf, the one region that fell, came back bigger than ever.</p>
       <p class="byline">By <a href="https://www.linkedin.com/in/christine-peng/" target="_blank" rel="noopener">Christine Peng</a> &nbsp;·&nbsp; mapping the energy transition</p>
       <div class="scroll-cue">Scroll to begin<span>↓</span></div>
     </section>
@@ -215,9 +205,9 @@
       <div class="step" data-step="0">
         <div class="card">
           <p class="eyebrow">The fact</p>
-          <h2>Every arc starts in the same place</h2>
-          <p class="bignum"><span class="bignum-fig">80%</span><span class="bignum-cap">of the world's solar manufacturing capacity sits in China</span></p>
-          <p>There is no second source on this map. So when China's export flows move, the whole picture moves with them. That is exactly what happened next.</p>
+          <h2>China's exports show who is buying solar, month by month.</h2>
+          <p class="bignum"><span class="bignum-fig">80%+</span><span class="bignum-cap">of every stage of solar manufacturing is in China (IEA, 2022)<a class="cite" href="https://www.iea.org/reports/solar-pv-global-supply-chains/executive-summary" target="_blank" rel="noopener" aria-label="Source: IEA, Solar PV Global Supply Chains, 2022">1</a></span></p>
+          <p>With one supplier, China's export data works like a live feed of who is buying solar, and how fast. In March 2026, that feed jumped.</p>
         </div>
       </div>
 
@@ -225,12 +215,12 @@
       <div class="step" data-step="1">
         <div class="card card-hero">
           <p class="eyebrow">The spike</p>
-          <h2>Then, in one month, Africa tripled</h2>
-          <p>In <span class="keyterm">March 2026</span>, China's solar exports to Africa hit <span class="stat">$685M</span>, more than triple the month before. Nothing leads up to it. The line just jumps, and then falls back almost as fast.</p>
+          <h2>Africa's solar orders tripled in March.</h2>
+          <p>In <span class="keyterm">March 2026</span>, China's solar exports to Africa hit <span class="stat">$685M</span>, more than triple the month before, and the biggest month in Ember's records, which go back to 2018. Nothing leads up to it. The line jumps, then falls back almost as fast, before a smaller rise in September.</p>
           <div class="chartwrap chartwrap-hero">
             <div class="chart-title">China's solar exports to Africa</div>
             <div class="chart-units">US$ millions shipped per month</div>
-            <canvas id="hero-chart" role="img" aria-label="Large line chart of China's monthly solar exports to Africa, January 2025 to June 2026, rising gradually around 150 to 250 million dollars, spiking to 685 million dollars in March 2026, then falling back to about 234 million by May."></canvas>
+            <canvas id="hero-chart" role="img" aria-label="Large line chart of China's monthly solar exports to Africa, January 2025 to October 2026, rising gradually around 150 to 250 million dollars, spiking to 685 million dollars in March 2026, then falling back to about 234 million by May before rising again to 464 million in September."></canvas>
           </div>
         </div>
       </div>
@@ -239,27 +229,28 @@
       <div class="step" data-step="2">
         <div class="card">
           <p class="eyebrow">Why it happened</p>
-          <h2>Two things lit the fuse</h2>
-          <p>On <span class="keyterm">January 9</span>, China announced its <span class="stat">9% tax rebate</span> on solar exports would end <span class="keyterm">April 1</span>. Analysts expected exporters to pull shipments forward to beat it.<a class="cite" href="https://www.pv-magazine.com/2026/01/09/china-to-abolish-solar-export-tax-rebates-from-april/" target="_blank" rel="noopener" aria-label="Source: pv magazine, China to abolish solar export tax rebates from April">1</a> March is exactly where that pull-forward lands, and the months since confirm it: once the deadline passed, Africa's imports fell back to <span class="stat">$234M</span> by May, close to where they started.</p>
-          <p>The second factor is harder to pin down. Iran closed the <span class="keyterm">Strait of Hormuz</span> on February 28 and oil broke $100 a barrel, which gives import-dependent countries reason to move faster on solar.<a class="cite" href="https://www.fortune.com/2026/03/01/oil-prices-tanker-traffic-strait-of-hormuz-iran-attacks-us-israel-irgc-warning" target="_blank" rel="noopener" aria-label="Source: Fortune, oil prices and tanker traffic in the Strait of Hormuz">2</a> But one month between a shipping crisis and a tripling of orders is tight, so read this as a <em>likely accelerant, not a proven cause</em>.</p>
-          <p>What the data does show: the surge was led by <span class="keyterm">Nigeria</span>, <span class="keyterm">Kenya</span> and <span class="keyterm">Ethiopia</span>, each taking close to a gigawatt of panels in a single month.</p>
-          <p class="clarifier"><strong>Africa was not alone.</strong> The whole world more than doubled that March, which is exactly what a tax deadline produces. Africa tripled and Latin America nearly quadrupled. Only one region fell, and it is the one with a war in its shipping lane.</p>
+          <h2>A tax deadline pulled the world's orders into March.</h2>
+          <p>On <span class="keyterm">January 9</span>, China announced its <span class="stat">9% tax rebate</span> on solar exports would end <span class="keyterm">April 1</span>. Analysts expected exporters to pull shipments forward to beat it.<a class="cite" href="https://www.pv-magazine.com/2026/01/09/china-to-abolish-solar-export-tax-rebates-from-april/" target="_blank" rel="noopener" aria-label="Source: pv magazine, China to abolish solar export tax rebates from April">2</a> March is exactly where that pull-forward lands, and the months since confirm it: once the deadline passed, Africa's imports fell back to <span class="stat">$234M</span> by May, close to where they started.</p>
+          <p>The second factor is harder to pin down. Iran closed the <span class="keyterm">Strait of Hormuz</span> on February 28 and oil broke $100 a barrel, which gives import-dependent countries reason to move faster on solar.<a class="cite" href="https://www.fortune.com/2026/03/01/oil-prices-tanker-traffic-strait-of-hormuz-iran-attacks-us-israel-irgc-warning" target="_blank" rel="noopener" aria-label="Source: Fortune, oil prices and tanker traffic in the Strait of Hormuz">3</a> But one month between a shipping crisis and a tripling of orders is tight, so read this as a <em>likely accelerant, not a proven cause</em>.</p>
+          <p>What the data does show: <span class="keyterm">Nigeria</span> and <span class="keyterm">Kenya</span> each took close to a gigawatt of panels in a single month, and <span class="keyterm">Ethiopia</span> about two-thirds of one.</p>
+          <p class="clarifier"><strong>Africa was not alone.</strong> The whole world more than doubled that March, which is exactly what a tax deadline produces. Latin America rose even faster, but for Latin America, March was not a record. For Africa, it was.</p>
+          <p class="hook">But not every region joined in.</p>
         </div>
       </div>
 
       <!-- Step 3: Gulf goes dark -->
       <div class="step" data-step="3">
         <div class="card">
-          <p class="eyebrow">Gulf Goes Dark</p>
-          <h2>As Africa lit up, the Gulf went dark</h2>
-          <p>Middle East solar imports fell from a <span class="stat">$286M</span> peak in September 2025 to <span class="stat">$93M</span> in April 2026.</p>
-          <p>The slide began months before the <span class="keyterm">Strait of Hormuz</span> closed. The steepest part did not: Gulf imports were still at $185M in February, then halved over the two months after Iran shut the strait on <span class="keyterm">February 28</span>.<a class="cite" href="https://www.fortune.com/2026/03/01/oil-prices-tanker-traffic-strait-of-hormuz-iran-attacks-us-israel-irgc-warning" target="_blank" rel="noopener" aria-label="Source: Fortune, oil prices and tanker traffic in the Strait of Hormuz">2</a></p>
-          <p>Then it went the other way. A ceasefire on <span class="keyterm">June 17</span> partly reopened the strait, and June imports doubled to <span class="stat">$185M</span>. Down when it shut, back up when it opened. That is about as close to a natural experiment as trade data gets, though it is still one line and two events.</p>
-          <p class="clarifier">The deal collapsed in July and transits are still far below normal, so this line has more moving to do.<a class="cite" href="https://www.lloydslistintelligence.com/resources/blog/strait-of-hormuz-brief-5-august-2026" target="_blank" rel="noopener" aria-label="Source: Lloyd's List Intelligence, Strait of Hormuz brief, 5 August 2026">3</a></p>
+          <p class="eyebrow">The Gulf</p>
+          <h2>The Gulf went dark, then came back bigger.</h2>
+          <p>Middle East solar imports fell from <span class="stat">$286M</span> in September 2025 to <span class="stat">$93M</span> in April 2026. It was the only region to buy less in March.</p>
+          <p>The slide began months before Iran closed the <span class="keyterm">Strait of Hormuz</span> on <span class="keyterm">February 28</span>. The steepest part came after: imports halved over the next two months.<a class="cite" href="https://www.fortune.com/2026/03/01/oil-prices-tanker-traffic-strait-of-hormuz-iran-attacks-us-israel-irgc-warning" target="_blank" rel="noopener" aria-label="Source: Fortune, oil prices and tanker traffic in the Strait of Hormuz">3</a></p>
+          <p>Then the Gulf came back, and kept coming. Imports recovered to <span class="stat">$185M</span> in June, held there through August, then jumped to <span class="stat">$467M</span> in September and <span class="stat">$584M</span> in October. Those are the two biggest months in Ember's records. <span class="keyterm">Saudi Arabia</span> alone took $345M in October.</p>
+          <p class="clarifier">The rebound went far past pre-war levels, so the strait can't explain the story alone.</p>
           <div class="chartwrap">
             <div class="chart-title">Monthly solar exports: Gulf vs. Africa</div>
             <div class="chart-units">US$ millions per month</div>
-            <canvas id="me-chart" role="img" aria-label="Line chart of China's monthly solar exports, January 2025 to June 2026: Middle East imports decline sharply from late 2025 to a low in April 2026 then recover in June, while Africa imports spike in March 2026 and fall back."></canvas>
+            <canvas id="me-chart" role="img" aria-label="Line chart of China's monthly solar exports, January 2025 to October 2026: Middle East imports decline sharply from late 2025 to a low in April 2026 then recover in June and jump to record highs of 467 and 584 million dollars in September and October 2026, while Africa imports spike in March 2026 and fall back."></canvas>
             <div class="legend-row">
               <span class="key"><span class="swatch" style="background:#2fe6d6"></span> Middle East</span>
               <span class="key"><span class="swatch" style="background:#f4a93b"></span> Africa</span>
@@ -273,7 +264,7 @@
         <div class="card">
           <p class="eyebrow">The bigger picture</p>
           <h2>Solar is the small story</h2>
-          <p>By dollar value, panels are dwarfed by what stores and moves the power. China ships <span class="stat">2–4×</span> more <strong>batteries</strong> and <strong>electric cars</strong> than solar each month.</p>
+          <p>By value, panels are dwarfed by what stores and moves the power. China ships <span class="stat">2–4×</span> more <strong>batteries</strong> than solar panels each month, and in 2026 about as much again in <strong>electric cars</strong>.</p>
           <div class="chartwrap">
             <div class="chart-title">China's clean-tech exports by type</div>
             <div class="chart-units">US$ millions per month</div>
@@ -292,10 +283,10 @@
       <div class="step" data-step="5">
         <div class="card">
           <p class="eyebrow">See it move</p>
-          <h2>Eighteen months in motion</h2>
-          <p>Press play. Each frame is one month of Chinese solar exports, sized by value.</p>
-          <p>Watch <span class="keyterm">March 2026</span>: almost the whole map flares at once, and every region shows its own jump. That is what a tax deadline looks like, not a market. One region goes the other way, and it is the one with a war in its shipping lane.</p>
-          <p class="clarifier">Africa tripled, but Latin America rose faster still. By volume March belongs to <strong>Asia</strong> (43%) and <strong>Europe</strong> (27%); Africa is <strong>14%</strong>.</p>
+          <h2>March lit up the whole map at once.</h2>
+          <p>Press play. Each frame is one month of exports, sized by value, from January 2025 to October 2026. The map starts on solar. Use the buttons at the top to switch technologies.</p>
+          <p>Watch <span class="keyterm">March 2026</span>: almost the whole solar map flares at once. That is what a tax deadline looks like, not a market. Then watch the Gulf in September and October.</p>
+          <p class="clarifier">By value, March belongs to <strong>Asia</strong> (43%) and <strong>Europe</strong> (27%); Africa is <strong>14%</strong>. The single biggest buyer that month was the Netherlands, but Rotterdam is a port of entry, so many of those panels moved on to other countries.</p>
         </div>
       </div>
     </article>
@@ -303,8 +294,11 @@
     <section class="outro">
       <div class="bridge">
         <p class="bridge-eyebrow">Part 2 · The Pull</p>
-        <h2 class="bridge-head">The world can't stop buying. Europe most of all.</h2>
-        <p class="bridge-sub">Batteries and electric cars now outsell China's solar two to one. And March 2026 was not only Africa's month. It was also Europe's biggest month on record for Chinese batteries, pulled forward by the same tax deadline. Follow the demand into Europe, where wind and solar just overtook fossil fuels and a whole continent is racing to store the power.</p>
+        <!-- One sentence or phrase per .hl-line, so no word trails onto the next line.
+             Battery figures from Ember's November 2026 release, which Part 2 runs on. -->
+        <h2 class="bridge-head"><span class="hl-line">Europe kept buying</span> <span class="hl-line">after the deadline passed.</span></h2>
+        <p class="bridge-sub">China now sells several times more batteries and electric cars than solar panels. Europe's battery orders jumped in March too, and kept climbing toward the next deadline. Follow the demand into a continent where wind and solar just overtook fossil fuels.</p>
+        <p class="bridge-note">Battery figures from Ember's November 2026 release.</p>
         <a class="cta cta-primary bridge-cta" href="demand.html">Continue to Part 2 &rarr;</a>
       </div>
 

@@ -250,30 +250,7 @@ html, body {
 #tooltip b { display: block; color: var(--ink); font-size: var(--fs-xs); }
 #tooltip span { color: var(--accent-soft); font-size: var(--fs-3xs); }
 
-/* big faint month stamp floating over the map */
-#tl-stamp {
-  position: fixed;
-  /* clear of the timeline player, which is 28px up and ~90px tall */
-  left: 60%; bottom: 148px;
-  transform: translateX(-50%);
-  z-index: 5;
-  text-align: center;
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.5s ease;
-}
-#tl-stamp.show { opacity: 1; }
-/* Demoted from clamp(2.2rem, 5.5vw, 4.2rem). At the old size the month was the
-   largest element on the screen, sprawled across Africa (the region the copy tells
-   the reader to watch) and carried the least important information on the page.
-   Smaller now, and a little more opaque to stay legible at the reduced size. */
-.tl-stamp-month {
-  font-size: clamp(1.35rem, 2.6vw, 2.1rem);
-  font-weight: 700; letter-spacing: 0.02em; line-height: 1;
-  color: rgba(232, 238, 247, 0.38);
-  transition: color 0.3s ease;
-}
-#tl-stamp.spike .tl-stamp-month { color: rgba(122, 240, 230, 0.9); animation: stampflash 0.7s ease; }
-@keyframes stampflash { 0% { color: #b6fdf3; } 100% { color: rgba(122, 240, 230, 0.55); } }
+/* (removed 2026-12-05: #tl-stamp. The month readout now lives in the timeline card, .tl-month) */
 
 /* ---------- March spike badge ----------
    app.js projects Africa's value-weighted centroid to screen coordinates and parks
@@ -351,7 +328,6 @@ html, body {
   #tl-canvas { width: 180px; }
   /* was pinned to the top of the screen on phones while desktop put it above the
      player. One position on every size, clear of the player either way. */
-  #tl-stamp { left: 50%; bottom: 132px; top: auto; }
 }
 
 article { position: relative; padding: 0 0 10vh; }
@@ -639,10 +615,6 @@ article { position: relative; padding: 0 0 10vh; }
 .lg-eyebrow { color: var(--accent); font-size: var(--fs-3xs); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 7px; }
 .legend .lg-title { color: var(--accent-soft); font-weight: 600; font-size: var(--fs-2xs); line-height: 1.25; letter-spacing: 0; margin-bottom: 9px; }
 .lg-note { margin-top: 7px; color: var(--muted); font-size: var(--fs-3xs); line-height: 1.45; }
-.legend .bars { display:flex; align-items:flex-end; gap:10px; margin-bottom: 6px;}
-.legend .bars .bar { display:flex; flex-direction:column; align-items:center; gap:4px; }
-.legend .bars i { display:block; width: 10px; background: var(--accent); border-radius: 2px 2px 0 0; box-shadow: 0 0 10px rgba(47,230,214,0.6); }
-.legend .bars b { font-weight: 500; font-size: var(--fs-3xs); color: var(--ink); white-space: nowrap; letter-spacing: 0.01em; }
 
 .source {
   position: fixed;
@@ -1254,6 +1226,543 @@ body.demand-body {
 #tech-toggle.hidden-at-intro { opacity: 0; visibility: hidden; pointer-events: none; }
 
 
+
+/* ============================================================================
+   PART 3 — The Leap (leap.html)
+   ----------------------------------------------------------------------------
+   Part 1 is a fixed globe with translucent cards floating over it. That grammar
+   is right for Part 1, because Part 1's story IS the map. Part 3's story is five
+   countries compared, and a comparison wants a page you can lay two things
+   side by side on. So this part shares the palette, the type scale and the two
+   typefaces with the rest of the site, and shares almost none of its furniture.
+
+   Deliberately NOT reused from Part 1: the fixed full-bleed map, the translucent
+   .card, backdrop-filter anywhere, the right-edge dot rail, the corner legend,
+   the month stamp, the timeline player. Reusing those is what made the first
+   draft of this page read as Part 1 with different data.
+
+   Structure: a type-only hero, then a two-column split that holds for the rest
+   of the page. Copy scrolls in the left column; the right panel is sticky and
+   its contents swap per chapter. On phones the panel sticks to the top instead
+   and the copy scrolls underneath it, which is the standard scrollytelling
+   fallback and the only one that keeps a figure visible while you read about it.
+============================================================================ */
+
+.leap-body {
+  background: var(--bg-deep);
+  /* No aurora, no starfield, no vignette. Part 2 needed a backdrop because it
+     loses its globe after the hero and becomes a long dark column. This page has
+     a lit panel on screen at all times, so a decorative layer behind it would be
+     competing with the only thing the reader is meant to look at. */
+}
+
+/* Part 1's stylesheet sets #map to position:fixed and full viewport. On this page
+   the globe lives inside a bordered panel, so that has to be undone explicitly
+   rather than by hoping the cascade sorts it out. */
+.leap-body #map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 55% 45%, #0a1426 0%, #03060d 72%);
+  z-index: 0;
+}
+
+/* ---------- Hero: type only ----------
+   Parts 1 and 2 both open full-bleed over a globe. Opening this one on type
+   alone is the fastest possible signal that Part 3 is about decisions rather
+   than geography, and it costs nothing to build. */
+.lp-hero {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20vh 6vw 12vh;
+  border-bottom: 1px solid rgba(139, 160, 189, 0.16);
+}
+.lp-hero h1 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-size: clamp(2.1rem, 5.2vw, 3.9rem);
+  line-height: 1.08;
+  letter-spacing: 0;
+  margin: 0 0 26px;
+  max-width: 20ch;
+}
+.lp-hero h1 .glow {
+  color: var(--accent);
+  text-shadow: 0 0 22px rgba(47, 230, 214, 0.4);
+  white-space: nowrap;
+}
+/* The five countries as a rule-separated row, directly under the headline. It
+   names the cast before the argument starts, and it is the only place in the
+   piece where all five sit at equal weight. Vietnam is not distinguished here on
+   purpose: chapter 03 is the reveal, and giving it away in the hero spends it. */
+.lp-cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-3xs);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lp-cast li + li { border-left: 1px solid rgba(139, 160, 189, 0.3); padding-left: 18px; }
+.lp-standfirst {
+  font-size: 1.16rem;
+  line-height: 1.68;
+  color: #d3dfee;
+  max-width: 62ch;
+  margin: 0 0 22px;
+  text-wrap: pretty;
+}
+.lp-hero .byline { margin-top: 0; }
+.lp-scroll-cue {
+  margin-top: 46px;
+  color: var(--accent-soft);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.lp-scroll-cue span { display: block; font-size: 1.4rem; margin-top: 6px; animation: bob 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .lp-scroll-cue span { animation: none; } }
+
+/* ---------- The split ----------
+   A real 1px rule rather than a gap. The rule is what makes this read as an
+   editorial spread instead of two columns that happen to be next to each other,
+   and it is the single cheapest thing on this page doing the most work. */
+.lp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  max-width: 1400px;
+  margin: 0 auto;
+  align-items: start;
+}
+.lp-col { border-right: 1px solid rgba(139, 160, 189, 0.16); min-width: 0; }
+
+/* ---------- Chapters ---------- */
+.lp-ch {
+  padding: 16vh 5vw 16vh 6vw;
+  border-bottom: 1px solid rgba(139, 160, 189, 0.1);
+  /* Copy is set on the page ground, not on a panel. There is nothing behind it
+     to be legible against, so the card, its border, its blur and its shadow all
+     go, and what is left is type on a background. */
+  transition: opacity 0.55s ease;
+}
+/* Dimming is gated on html.lp-ready, which leap.js sets only after it has
+   successfully reached its first chapter. Without the gate, anything that stops
+   the script before that point (a blocked fetch, a file:// origin, a 404 on
+   leap.json) leaves every chapter at 38% and every figure hidden: a page that is
+   both blank and washed out, with nothing on screen saying why. Readable is the
+   default state; the storytelling dim is the enhancement. */
+html.lp-ready .lp-ch { opacity: 0.42; }
+html.lp-ready .lp-ch.is-active { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { html.lp-ready .lp-ch { opacity: 1; transition: none; } }
+.lp-ch:last-child { border-bottom: none; }
+
+/* Chapter numeral in the left margin. Part 1 numbers its chapters only in a dot
+   rail bolted to the right edge of the viewport; here the number sits in the text
+   block where it belongs, and doubles as the anchor the nav scrolls to. */
+.lp-num {
+  display: block;
+  font-size: var(--fs-3xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.lp-num b { color: var(--accent); font-weight: 700; }
+.lp-eyebrow {
+  margin: 0 0 12px;
+  font-size: var(--fs-3xs);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.lp-ch h2 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-size: clamp(1.6rem, 2.9vw, 2.3rem);
+  line-height: 1.16;
+  letter-spacing: 0;
+  margin: 0 0 18px;
+  text-wrap: balance;
+}
+.lp-ch p {
+  font-size: 1.05rem;
+  line-height: 1.68;
+  color: #c9d6e6;
+  margin: 0 0 16px;
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+.lp-ch p:last-child { margin-bottom: 0; }
+.lp-ch .stat { color: var(--accent-soft); font-weight: 600; }
+.lp-ch .keyterm { font-weight: 600; color: var(--ink); }
+.lp-ch a:not(.cite) {
+  color: var(--accent-soft);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(122, 240, 230, 0.35);
+}
+.lp-ch a:not(.cite):hover { border-bottom-color: var(--accent); }
+
+/* An aside that qualifies the paragraph above it. Same left-rule idiom as Part
+   1's .clarifier, kept so the two parts agree about what a caveat looks like. */
+.lp-aside {
+  margin-top: 18px;
+  padding-left: 14px;
+  border-left: 2px solid rgba(139, 160, 189, 0.3);
+  font-size: var(--fs-2xs) !important;
+  line-height: 1.55 !important;
+  color: var(--muted) !important;
+}
+.lp-aside strong { color: var(--accent-soft); }
+
+/* ---------- Pull quote ----------
+   Chapter 02 turns on one Phnom Penh merchant's fuel bill. Left as a plain
+   paragraph, the only human detail in the piece disappears into the policy copy
+   around it. The rule and the serif italic mark it as testimony rather than
+   measurement, which is the distinction that chapter needs the reader to make.
+
+   The rule is --accent-dim rather than the grey used by .lp-aside: an aside is
+   the site's "read this last" signal, and a quote is the opposite of an aside. */
+.pullquote {
+  margin: 22px 0 20px;
+  padding-left: 22px;
+  border-left: 2px solid var(--accent-dim);
+}
+.pullquote p,
+.lp-ch .pullquote p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.22rem;
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 34ch;
+}
+/* Figures inside the quote keep .stat's teal and weight, but not the italic.
+   Slanted numerals inside an already-slanted sentence read as a rendering fault,
+   and italic figures on this background are simply harder to scan. */
+.pullquote .stat { font-style: normal; }
+.pullquote .pq-attrib,
+.lp-ch .pullquote p.pq-attrib {
+  margin: 10px 0 0;
+  font-family: var(--font);
+  font-style: normal;
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Inline figure in the copy column ----------
+   For a chart small enough that giving it half the screen would overstate it.
+   Chapter 02's two Laos fuel figures are exactly that: two numbers. */
+.lp-inline { margin: 22px 0 4px; max-width: 46ch; }
+.lp-inline canvas { width: 100%; display: block; }
+.lp-figcap { margin: 8px 0 0; font-size: var(--fs-3xs); line-height: 1.5; color: var(--muted); }
+.lp-figcap a { color: var(--accent-soft); }
+#fuel-chart { height: 104px; }
+
+/* ---------- The sticky panel ---------- */
+.lp-panel {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 88px 5vw 40px;
+  min-width: 0;
+}
+/* Only one figure is on screen at a time. Visibility rather than display:none so
+   a canvas keeps its layout box and reports a real clientWidth when leap.js sizes
+   it; a canvas measured while display:none comes back 0 wide and draws nothing.
+   Part 2 hit exactly that bug with its starfield. */
+/* Off-state is absolute rather than display:none. A canvas measured while its
+   box is display:none reports clientWidth 0 and draws nothing, which is the bug
+   Part 2 hit with its starfield. Absolute keeps the box real and out of flow, and
+   leap.js redraws on show, when the element is back in flow at its true width. */
+.lp-fig {
+  position: absolute;
+  left: 5vw; right: 5vw;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+/* Chapter 01 shows two figures at once, the globe above and the baseline chart
+   below, so the on-state returns to flow and lets the panel's flex column lay
+   them out. Every other chapter has one figure and the rule costs it nothing. */
+.lp-fig.on { position: static; opacity: 1; visibility: visible; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .lp-fig { transition: none; } }
+.lp-fig-head {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  margin-bottom: 2px;
+}
+.lp-fig-units {
+  font-size: var(--fs-3xs);
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  margin-bottom: 12px;
+}
+.lp-fig canvas { width: 100%; display: block; }
+#base-chart { height: 210px; }
+#share-chart { height: 320px; }
+#vol-chart { height: 340px; }
+
+.lp-key { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: var(--fs-3xs); color: var(--muted); }
+.lp-key .k { display: inline-flex; align-items: center; gap: 7px; }
+.lp-key i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+/* ---------- When the data does not arrive ----------
+   Every figure in the panel is hidden until leap.js turns one on, so a failed
+   fetch used to render as an empty right half with no explanation anywhere on
+   the page. This is the one thing in the panel that shows when nothing else can.
+   Sized and positioned like a figure so it lands where the reader is already
+   looking. */
+.lp-panel-msg { display: none; }
+.leap-body.data-failed .lp-panel-msg {
+  display: block;
+  border: 1px dashed rgba(139, 160, 189, 0.3);
+  border-radius: 14px;
+  padding: 22px 24px;
+  background: rgba(8, 16, 30, 0.5);
+}
+.lp-panel-msg b { display: block; color: var(--accent-soft); font-size: var(--fs-xs); margin-bottom: 8px; }
+.lp-panel-msg p { margin: 0 0 8px; font-size: var(--fs-2xs); line-height: 1.6; color: var(--muted); }
+.lp-panel-msg code { color: var(--accent-soft); background: rgba(3, 6, 13, 0.6); padding: 1px 5px; border-radius: 4px; }
+
+/* ---------- The framed globe ----------
+   A globe in a frame is a different object from a globe as a stage. Part 1 fills
+   the viewport with it and floats the story on top; here it is a figure with a
+   caption, used in chapter 01 and again in 03, then put away. Fixing the aspect
+   ratio rather than the height keeps the sphere circular at every width, which a
+   percentage height does not. */
+/* Height rather than aspect-ratio: the globe shares the panel with a chart in
+   chapter 01 and has it to itself in chapter 03, so the frame has to be able to
+   change size. aspect-ratio plus width:100% cannot be height-capped without
+   distorting, so the two states are two heights and the sphere centres itself. */
+.lp-globe {
+  position: relative;
+  height: 46vh;
+  width: 100%;
+  border: 1px solid rgba(139, 160, 189, 0.22);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #05090f;
+}
+/* Chapter 03 gives the globe the whole panel: it is the reveal, and the four
+   lit arcs against one dark neighbour is the only thing on screen. */
+#fig-globe.solo .lp-globe { height: 72vh; }
+.lp-globe-tag {
+  position: absolute;
+  z-index: 3;
+  left: 14px; top: 12px;
+  font-size: var(--fs-3xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(3, 6, 13, 0.72);
+  border: 1px solid rgba(139, 160, 189, 0.24);
+  padding: 4px 10px;
+  border-radius: 20px;
+  pointer-events: none;
+}
+.lp-globe-fallback {
+  position: absolute; inset: 0; z-index: 2;
+  display: none;
+  align-items: center; justify-content: center;
+  padding: 24px; text-align: center;
+  font-size: var(--fs-2xs); line-height: 1.55; color: var(--muted);
+  background: #05090f;
+}
+.leap-body.no-globe .lp-globe-fallback { display: flex; }
+#lp-tooltip {
+  position: absolute; z-index: 4; pointer-events: none;
+  background: rgba(8, 16, 30, 0.94);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px; padding: 7px 10px;
+  transform: translate(14px, -50%);
+  opacity: 0; transition: opacity 0.12s ease;
+  white-space: nowrap;
+}
+#lp-tooltip.show { opacity: 1; }
+#lp-tooltip b { display: block; color: var(--ink); font-size: var(--fs-xs); }
+#lp-tooltip span { color: var(--accent-soft); font-size: var(--fs-3xs); }
+
+/* ---------- The comparison columns ----------
+   The thesis object, not a summary graphic. It appears half-filled in chapter 02
+   and completes at the close, so the reader watches the comparison get built
+   rather than being handed it. Vietnam's column is the one with no policy in it,
+   and the Philippines column carries a visible blank, because the piece cannot
+   explain the country that rose second-most and says so.
+
+   DOM rather than Canvas: it is mostly words, and words should be selectable,
+   searchable and readable by a screen reader. Only the sparkline is drawn. */
+.lp-cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.lp-cc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 12px 12px;
+  border: 1px solid rgba(139, 160, 189, 0.18);
+  border-top: 2px solid rgba(139, 160, 189, 0.34);
+  border-radius: 10px;
+  background: rgba(8, 16, 30, 0.55);
+  transition: border-color 0.35s ease, background 0.35s ease, opacity 0.35s ease;
+}
+/* Vietnam is the argument, so its column is the one the accent marks. Every other
+   colour on this page is doing a data job; this one is doing a narrative job, and
+   it is the only element that gets that licence. */
+.lp-cc[data-country="Viet Nam"] { border-top-color: var(--accent); background: rgba(47, 230, 214, 0.05); }
+.lp-cc.dim { opacity: 0.42; }
+.lp-cc-name { font-size: var(--fs-xs); font-weight: 700; color: var(--ink); letter-spacing: 0.01em; }
+.lp-cc-row { display: flex; flex-direction: column; gap: 1px; }
+.lp-cc-lab { font-size: var(--fs-3xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lp-cc-val { font-size: var(--fs-2xs); line-height: 1.4; color: #cdd9ea; font-variant-numeric: tabular-nums; }
+.lp-cc-val.big { font-size: 1.02rem; font-weight: 700; color: #fff; }
+/* The Philippines has no policy entry. An em rule reads as "we looked and there
+   is nothing", where an empty cell reads as "we forgot". The distinction is the
+   whole reason this column is in the piece. */
+.lp-cc-none { color: var(--muted); font-style: italic; font-size: var(--fs-2xs); }
+.lp-cc-none::before { content: "\2014\00a0"; font-style: normal; opacity: 0.6; }
+.lp-cc canvas { width: 100%; height: 34px; display: block; margin-top: 2px; }
+.lp-cc[hidden] { display: none; }
+/* Rows revealed in sequence: chapter 02 shows the instrument, the close shows
+   everything. Attribute-driven so leap.js flips one attribute instead of walking
+   the DOM. */
+.lp-cols[data-stage="instrument"] .lp-cc-row[data-when="close"] { display: none; }
+.lp-cols[data-stage="instrument"] .lp-cc canvas { display: none; }
+
+/* ---------- Chapter navigation ----------
+   A numbered list in the flow of the page, not a rail of dots welded to the right
+   edge of the viewport. It sits in the panel's gutter on desktop and disappears
+   entirely on phones, where the scroll position is its own progress indicator. */
+.lp-nav {
+  position: fixed;
+  left: 18px; top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  display: flex; flex-direction: column; gap: 10px;
+  margin: 0; padding: 0; list-style: none;
+}
+.lp-nav button {
+  display: flex; align-items: baseline; gap: 9px;
+  background: none; border: 0; padding: 2px 0;
+  color: var(--muted); font-family: var(--font);
+  font-size: var(--fs-3xs); letter-spacing: 0.1em;
+  cursor: pointer; text-align: left;
+  opacity: 0.55; transition: opacity 0.3s ease, color 0.3s ease;
+}
+.lp-nav button i { font-style: normal; font-variant-numeric: tabular-nums; width: 1.4em; }
+/* Numerals only, at every width. The labels used to show above 1240px and ran
+   straight through the copy column, which starts at 6vw and reaches the nav's
+   band long before there is room for a word next to it. Reserving a gutter wide
+   enough for "The hole in the map" would have cost the reading column 150px on
+   every screen to name something the chapter's own eyebrow already names two
+   lines later. The text stays in the DOM for screen readers and as a title
+   tooltip; it just never paints. */
+.lp-nav button em { display: none; }
+.lp-nav button:hover { opacity: 0.9; }
+.lp-nav button.active { opacity: 1; color: var(--accent-soft); }
+.lp-nav button:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; border-radius: 3px; }
+@media (max-width: 900px) { .lp-nav { display: none; } }
+
+/* ---------- Close ---------- */
+.lp-close {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14vh 6vw 10vh;
+  border-top: 1px solid rgba(139, 160, 189, 0.16);
+}
+.lp-close h2 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+  line-height: 1.16;
+  letter-spacing: 0;
+  margin: 0 0 16px;
+  max-width: 22ch;
+}
+.lp-close .lp-lead { font-size: 1.12rem; line-height: 1.62; color: #cdd9e8; max-width: 62ch; margin: 0 0 34px; }
+.lp-close .lp-cols { margin-bottom: 30px; }
+.lp-method { margin: 30px 0 0; }
+.lp-method > summary {
+  font-size: var(--fs-3xs); letter-spacing: 0.04em; color: var(--accent-soft);
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border: 1px solid rgba(139, 160, 189, 0.22); border-radius: 999px;
+}
+.lp-method > summary::-webkit-details-marker { display: none; }
+.lp-method > summary::before { content: "+"; font-weight: 700; }
+.lp-method[open] > summary::before { content: "\2013"; }
+.lp-method[open] > summary { margin-bottom: 10px; }
+.lp-method p { font-size: var(--fs-3xs); line-height: 1.6; color: var(--muted); max-width: 74ch; margin: 0 0 8px; }
+
+/* ---------- Sources ----------
+   Parts 1 and 2 put their citations in superscript .cite links and nothing else.
+   Part 3 carries thirteen of them, which is too many to leave as bare links, so
+   they also get a numbered list at the foot of the page that each superscript
+   points into. */
+.lp-sources { max-width: 1180px; margin: 0 auto; padding: 0 6vw 12vh; }
+.lp-sources h3 {
+  font-size: var(--fs-3xs); letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted); font-weight: 600; margin: 0 0 14px;
+}
+.lp-sources ol { margin: 0; padding-left: 1.4em; columns: 2; column-gap: 40px; }
+.lp-sources li { font-size: var(--fs-3xs); line-height: 1.6; color: var(--muted); margin-bottom: 9px; break-inside: avoid; }
+.lp-sources a { color: var(--accent-soft); text-decoration: none; border-bottom: 1px solid rgba(122, 240, 230, 0.28); overflow-wrap: anywhere; }
+.lp-sources li:target { color: var(--ink); }
+@media (max-width: 760px) { .lp-sources ol { columns: 1; } }
+
+/* ---------- Responsive ----------
+   Below 900px the split collapses and the panel moves to the top of the screen,
+   sticking at half the viewport while the copy scrolls under it. This is the only
+   arrangement that keeps a figure visible while you read the paragraph about it,
+   which is the entire point of a sticky panel. */
+@media (max-width: 900px) {
+  .lp-split { display: block; }
+  .lp-col { border-right: none; }
+  .lp-panel {
+    position: sticky;
+    top: 0;
+    height: 52vh;
+    padding: 56px 16px 12px;
+    background: var(--bg-deep);
+    border-bottom: 1px solid rgba(139, 160, 189, 0.16);
+    z-index: 2;
+  }
+  .lp-fig { left: 16px; right: 16px; }
+  .lp-ch { padding: 7vh 16px 9vh; }
+  .lp-ch p, .lp-inline, .pullquote p, .lp-ch .pullquote p { max-width: none; }
+  .lp-hero { padding: 14vh 16px 8vh; }
+  .lp-close { padding: 8vh 16px; }
+  .lp-sources { padding: 0 16px 10vh; }
+  #base-chart { height: 150px; }
+  #share-chart { height: 200px; }
+  #vol-chart { height: 200px; }
+  /* Five columns at 375px is 60px each, which fits nothing. Two rows of the same
+     cards keeps every value readable and keeps the comparison on one screen. */
+  .lp-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .lp-cc { padding: 10px 10px 9px; }
+  .lp-globe { height: 30vh; }
+  #fig-globe.solo .lp-globe { height: 42vh; }
+}
+@media (max-width: 420px) {
+  .lp-cols { grid-template-columns: 1fr; }
+  .lp-cc canvas { height: 28px; }
+}
+
 /* ==========================================================================
    DISPLAY TYPEFACE — Newsreader on h1/h2 only
    --------------------------------------------------------------------------
@@ -1290,3 +1799,153 @@ body.demand-body {
 .d-hero-copy h1 { font-size: clamp(2.15rem, 5.3vw, 3.6rem); line-height: 1.06; }
 .demand .d-section h2 { font-size: clamp(1.8rem, 4.2vw, 2.55rem); line-height: 1.12; }
 .intro h1 { letter-spacing: 0; }
+
+
+/* ================= 2026-12-05 Part 1 revision ================= */
+
+/* Headlines: each line completes a sentence or phrase. Wrap each one in .hl-line.
+   balance then evens out lines INSIDE a sentence only, never across two. */
+.hl-line { display: block; text-wrap: balance; }
+
+/* Legend: line swatches drawn with the map's own core width and glow */
+.legend .lg-rows { display: flex; flex-direction: column; gap: 9px; margin: 4px 0 8px; }
+.legend .lg-row { display: flex; align-items: center; gap: 12px; }
+.legend .lg-sw { display: block; width: 46px; flex: none; background: var(--accent); border-radius: 2px; }
+.legend .lg-row b { font-weight: 500; font-size: var(--fs-3xs); color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; white-space: nowrap; }
+
+/* Month readout lives in the timeline card now, not floating on the globe */
+.tl-month {
+  min-width: 70px; text-align: center;
+  font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em;
+  color: var(--ink); font-variant-numeric: tabular-nums;
+  transition: color 0.3s ease;
+}
+.tl-month.spike { color: var(--accent); text-shadow: 0 0 12px rgba(47,230,214,0.55); }
+
+/* End screen: one message at a time. The bridge card gets the screen to itself,
+   and the closing line only arrives after more scrolling. */
+.outro .bridge { margin-bottom: 55vh; }
+#map { transition: filter 0.8s ease; }
+html.at-outro #map { filter: brightness(0.5) saturate(0.8); }
+
+@media (max-width: 680px) {
+  /* pills drop below the masthead instead of sitting on top of it */
+  #tech-toggle { top: 40px; }
+  .tl-month { min-width: 58px; font-size: var(--fs-3xs); }
+  #timeline { gap: 10px; }
+  #tl-canvas { width: 150px; }
+  /* progress rail moves to a thin vertical strip on the right edge, clear of the
+     timeline card, the Gulf chart axis and the Continue button */
+  .progress {
+    right: 3px; left: auto; bottom: auto; top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column; gap: 10px;
+  }
+  .progress .dot span { width: 8px; height: 8px; }
+  .bridge { padding: 32px 20px 26px; }
+  .bridge-head { font-size: 1.3rem; }
+}
+
+.bridge-note { margin: -8px 0 20px; color: var(--muted); font-size: var(--fs-3xs); letter-spacing: 0.02em; }
+
+/* Centered paragraphs need balance, not pretty: pretty only guards the last line
+   of left-aligned text, so a centered block still ended on "the power." alone. */
+.bridge-sub, .outro .standfirst { text-wrap: balance; }
+
+/* The end screen is about Part 2, so the map key and the tech pills step aside */
+html.at-outro .legend,
+html.at-outro #tech-toggle { opacity: 0; visibility: hidden; pointer-events: none; }
+
+@media (max-width: 680px) {
+  /* room on the right for the progress strip, and below See It Move for the player */
+  .step { padding-right: 22px; }
+  .step[data-step="5"] { padding-bottom: 150px; }
+}
+html.at-outro .progress { opacity: 0; visibility: hidden; transition: opacity 0.5s ease; }
+
+/* Timeline readout: month on top, the dated event (if any) underneath */
+.tl-readout { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 132px; }
+.tl-event {
+  font-size: var(--fs-3xs); line-height: 1.25; text-align: center; color: var(--accent-soft);
+  min-height: 1.25em; max-width: 140px; opacity: 0; transition: opacity 0.35s ease;
+}
+.tl-event.on { opacity: 1; }
+.tl-event.inferred { color: rgba(178,193,214,0.95); }
+.step p.hook { font-weight: 600; color: var(--ink); margin-bottom: 0; }
+@media (max-width: 680px) {
+  .tl-readout { min-width: 96px; }
+  .tl-event { max-width: 100px; }
+}
+/* date and event on their own lines, so neither ever trails */
+.tl-event b, .tl-event span { display: block; white-space: nowrap; }
+.tl-event b { font-weight: 600; }
+.tl-event { min-height: 2.5em; }
+.tl-event, .tl-event b, .tl-event span { max-width: none; }
+
+/* ================= 2026-12-05 Part 2 revision ================= */
+/* Verdict: left-aligned body like every other section; only the closing line centred */
+.d-close { text-align: left; }
+.d-close h2, .d-close .d-kicker, .d-close .cta-row, .d-close .byline, .d-close .d-fineprint { text-align: center; }
+.d-close p { margin-left: auto; margin-right: auto; }
+.d-close p.d-close-line { text-align: center; text-wrap: balance; }
+@media (max-width: 680px) {
+  .d-hero-copy { right: 22px; }
+  .d-hero-copy h1 { font-size: 1.6rem; }
+  /* section labels were scrolling up into the titlebar text */
+  .demand-body .top-scrim {
+    height: 96px;
+    background: linear-gradient(to bottom, rgba(3,6,13,0.97) 0%, rgba(3,6,13,0.94) 48%, rgba(3,6,13,0) 100%);
+  }
+}
+
+/* ---- Part 2: the gap graphic (cars vs batteries) ---- */
+.gap-grid { margin: 22px 0 10px; border-top: 1px solid rgba(139,160,189,0.22); }
+.gap-row { display: grid; grid-template-columns: 1.1fr 1fr 1fr; align-items: baseline; gap: 12px;
+  padding: 14px 4px; border-bottom: 1px solid rgba(139,160,189,0.14); }
+.gap-head { padding: 10px 4px 8px; font-size: var(--fs-3xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.gap-name { font-weight: 600; color: var(--ink); font-size: 1rem; }
+.gap-num { font-size: clamp(1.35rem, 3vw, 1.9rem); font-weight: 700; color: rgba(232,238,247,0.55); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.gap-num.gap-hi { color: var(--accent); text-shadow: 0 0 18px rgba(47,230,214,0.35); }
+.gap-cap { margin-top: 8px; }
+
+/* one-line handoff that closes a section and sets up the next */
+.d-handoff { margin: 30px 0 0; font-family: var(--font-display, Georgia, serif); font-style: italic;
+  font-size: 1.3rem; color: var(--ink); opacity: 0.92; }
+.d-close .d-question { margin-top: 26px; font-weight: 600; color: var(--ink); font-size: 1.1rem; }
+
+/* ---- Part 2: ranked bars replace the card grid ---- */
+.ex-grid.ex-bars { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+.ex-card.ex-bar { flex-direction: row; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 10px;
+  background: transparent; border-color: transparent; }
+.ex-card.ex-bar:hover { transform: none; background: rgba(8,16,30,0.6); border-color: var(--panel-border); box-shadow: none; }
+.exb-label { flex: 0 0 168px; display: flex; flex-direction: column; gap: 2px; }
+.ex-bar .exc-name { font-size: 0.98rem; }
+.exb-track { flex: 1; height: 12px; border-radius: 6px; background: rgba(139,160,189,0.10); overflow: hidden; }
+.exb-track i { display: block; height: 100%; border-radius: 6px; background: var(--accent); opacity: 0.85;
+  box-shadow: 0 0 14px rgba(47,230,214,0.4); }
+.ex-bar.active .exb-track i, .ex-bar:hover .exb-track i { opacity: 1; }
+.exb-val { flex: 0 0 64px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 680px) {
+  .gap-row { grid-template-columns: 0.9fr 1fr 1fr; gap: 8px; }
+  .gap-name { font-size: 0.88rem; }
+  .gap-head { font-size: 0.62rem; letter-spacing: 0.04em; }
+  .exb-label { flex-basis: 108px; }
+  .ex-bar .exc-head { display: none; }
+  .exb-val { flex-basis: 54px; font-size: 0.9rem; }
+  .ex-card.ex-bar { gap: 10px; padding: 9px 6px; }
+}
+/* hero: each phrase stays whole on its line */
+.d-hero-copy h1 .hl-line { white-space: nowrap; }
+@media (max-width: 380px) { .d-hero-copy h1 { font-size: 1.4rem; } }
+/* handoff lines need to read as part of the story, not as a caption */
+/* qualifier sits above the figure so "35.3%" and "1%" never wrap */
+.gap-num small { display: block; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.04em; color: var(--muted); text-shadow: none; margin-bottom: 2px; }
+.gap-row { align-items: end; }
+.exb-port { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid rgba(139,160,189,0.4); border-radius: 8px;
+  font-size: 0.62rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); vertical-align: middle; }
+.gap-caveat { margin-top: 14px; font-size: 0.98rem; color: #c7d3e3; }
+
+/* Legibility pass: Part 2 captions were 12px muted grey on dark; up one step and lighter */
+.demand .d-section p.dg-caption, .demand .dg-caption { font-size: var(--fs-2xs); color: #a9b8cc; }
+.gap-head { color: #a9b8cc; }
+@media (max-width: 680px) { .gap-head { font-size: 0.7rem; } }

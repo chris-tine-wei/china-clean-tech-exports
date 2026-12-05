@@ -252,31 +252,42 @@ function drawDay(hour) {
    March 2026 ($4,340M) is the highest month in that file, which begins in 2018, and
    still holds the record in Ember's August 2026 release (data through June 2026).
 ============================================================================ */
+// Ember November 2026 release (scripts/2026-12-05-reshape-demand-nov.py prints these)
 const EU_BATT_MONTHS = ["2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09",
-                        "2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06"];
-const EU_BATT = [2152, 1878, 2604, 2867, 2805, 2746, 2962, 3483, 3337, 3061, 2722, 3514, 3726, 3189, 4340, 3884, 3599, 3723];
+                        "2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06",
+                        "2026-07","2026-08","2026-09","2026-10"];
+const EU_BATT = [2152, 1878, 2604, 2867, 2805, 2746, 2962, 3483, 3337, 3061, 2722, 3514, 3726, 3189, 4340, 3884, 3599, 3723,
+                 4483, 4715, 5345, 5509];
 
 function drawEuBattery() {
-  drawAxisChart("eb-canvas", [{ data: EU_BATT, color: ACCENT }], EU_BATT_MONTHS, { peak: true });
+  // two marked months: the first rush (March, solar + battery rebate cut) and the
+  // record that followed as the January 2027 battery deadline approached
+  // faint line: the same month a year earlier, drawn only where that month exists
+  const prior = EU_BATT.map((v, i) => (i >= 12 ? EU_BATT[i - 12] : null));
+  drawAxisChart("eb-canvas", [{ data: EU_BATT, color: ACCENT }, { data: prior, color: "rgba(170,184,207,0.45)", faint: true }], EU_BATT_MONTHS,
+    { marks: [EU_BATT_MONTHS.indexOf("2026-03"), EU_BATT_MONTHS.length - 1] });
 }
 
 /* ============================================================================
    BEAT 3a — the country grid (axis-free sparklines)
 ============================================================================ */
 function sparkId(name) { return "spark-" + name.replace(/[^a-z0-9]/gi, ""); }
+// Rotterdam: part of these imports moves on to other countries, so the rank is flattered
+const PORT_OF_ENTRY = ["Netherlands"];
 function buildGrid() {
+  // Ranked bars, longest first, so "Germany buys more than the next three combined"
+  // is visible at a glance. Each row keeps the .ex-card hooks the panel code uses.
   const grid = document.getElementById("ex-grid");
   if (!grid || !CARDS) return;
+  const max = Math.max(1, ...CARDS.countries.map((c) => c.battery12mo || 0));
   grid.innerHTML = CARDS.countries.map((c) => (
-    '<button class="ex-card" type="button" data-country="' + c.name + '">' +
-      '<span class="exc-top"><span class="exc-name">' + c.name + "</span>" +
-        '<span class="exc-head">' + c.headline + "</span></span>" +
-      '<span class="exc-val">' + fmtMoney(c.battery12mo) + '<em>batteries / yr</em></span>' +
-      '<canvas class="exc-spark" id="' + sparkId(c.name) + '" aria-hidden="true"></canvas>' +
+    '<button class="ex-card ex-bar" type="button" data-country="' + c.name + '">' +
+      '<span class="exb-label"><span class="exc-name">' + c.name + (PORT_OF_ENTRY.includes(c.name) ? ' <span class="exb-port">port</span>' : "") + '</span><span class="exc-head">' + c.headline + "</span></span>" +
+      '<span class="exb-track"><i style="width:' + (100 * (c.battery12mo || 0) / max).toFixed(1) + '%"></i></span>' +
+      '<span class="exb-val">' + fmtMoney(c.battery12mo) + "</span>" +
     "</button>"
   )).join("");
   grid.querySelectorAll(".ex-card").forEach((b) => b.addEventListener("click", () => selectCountry(b.dataset.country)));
-  redrawSparks();
 }
 function drawSpark(canvasEl, data, color) {
   if (!canvasEl || !data || !data.length) return;
@@ -311,8 +322,8 @@ function drawAxisChart(id, series, months, opts) {
   const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
   // extra headroom when a peak is called out, so the two-line callout clears the
   // .dg-tag pill floating at the top right of the panel
-  const padL = 46, padR = 12, padT = opts.peak ? 48 : 14, padB = 24;
-  const all = series.flatMap((s) => s.data); const rawMax = Math.max(1, ...all);
+  const padL = 46, padR = 12, padT = (opts.peak || opts.marks) ? 48 : 14, padB = 24;
+  const all = series.flatMap((s) => s.data).filter((v) => v != null); const rawMax = Math.max(1, ...all);
   const step = niceNum(rawMax / 3); const max = Math.ceil(rawMax / step) * step; const n = months.length;
   const X = (i) => padL + (i / (n - 1)) * (w - padL - padR), Y = (v) => padT + (1 - v / max) * (h - padT - padB);
   ctx.font = "9px Inter, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
@@ -326,23 +337,31 @@ function drawAxisChart(id, series, months, opts) {
   ctx.textAlign = "right"; ctx.fillText(shortMonth(months[n - 1]), w - padR, h - 6);
   for (const s of series) {
     if (!s.data) continue;
-    ctx.beginPath(); s.data.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))));
-    ctx.strokeStyle = s.color; ctx.lineWidth = 2.2; ctx.shadowColor = s.color; ctx.shadowBlur = 7; ctx.stroke(); ctx.shadowBlur = 0;
-    const li = s.data.length - 1; ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(X(li), Y(s.data[li]), 2.6, 0, 7); ctx.fill();
+    // null values leave a gap instead of dropping the line to zero
+    ctx.beginPath(); let pen = false;
+    s.data.forEach((v, i) => { if (v == null) { pen = false; return; } if (pen) ctx.lineTo(X(i), Y(v)); else { ctx.moveTo(X(i), Y(v)); pen = true; } });
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.faint ? 1.4 : 2.2;
+    if (s.faint) ctx.setLineDash([4, 3]); else { ctx.shadowColor = s.color; ctx.shadowBlur = 7; }
+    ctx.stroke(); ctx.shadowBlur = 0; ctx.setLineDash([]);
+    if (!s.faint) { const li = s.data.length - 1; ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(X(li), Y(s.data[li]), 2.6, 0, 7); ctx.fill(); }
   }
 
-  if (opts.peak && series[0] && series[0].data.length) {
+  if ((opts.peak || opts.marks) && series[0] && series[0].data.length) {
     const d = series[0].data;
     let pi = 0; for (let i = 1; i < d.length; i++) if (d[i] > d[pi]) pi = i;
-    const px = X(pi), py = Y(d[pi]);
+    for (const mi of (opts.marks || [pi])) drawMark(ctx, X(mi), Y(d[mi]), fmtAxisMoney(d[mi]), shortMonth(months[mi]), w);
+  }
+}
+function drawMark(ctx, px, py, val, mon, w) {
+  {
     ctx.strokeStyle = ACCENT_HI; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.stroke();
     ctx.fillStyle = ACCENT_HI; ctx.beginPath(); ctx.arc(px, py, 2.4, 0, 7); ctx.fill();
-    ctx.textAlign = px > w - 70 ? "right" : "center";
+    ctx.textAlign = px > w - 40 ? "right" : "center";
     ctx.font = "bold 13px Inter, sans-serif"; ctx.fillStyle = "#ffffff";
-    ctx.fillText(fmtAxisMoney(d[pi]), px, py - 12);
+    ctx.fillText(val, px, py - 12);
     ctx.font = "9px Inter, sans-serif"; ctx.fillStyle = "rgba(170,184,207,0.95)";
-    ctx.fillText(shortMonth(months[pi]), px, py - 26);
+    ctx.fillText(mon, px, py - 26);
   }
 }
 function redrawPanelChart() {
@@ -367,10 +386,11 @@ function selectCountry(name) {
     '<div class="cp-nums">' +
       '<div class="cp-num"><span class="cp-m-label">Batteries / yr</span><span class="cp-m-val" style="color:' + ACCENT + '">' + fmtMoney(c.battery12mo) + "</span></div>" +
       '<div class="cp-num"><span class="cp-m-label">Electric cars / yr</span>' + evVal + "</div>" +
+      (c.batteryPerPerson ? '<div class="cp-num"><span class="cp-m-label">Batteries per person</span><span class="cp-m-val">$' + c.batteryPerPerson + "</span></div>" : "") +
     "</div>" +
     '<canvas id="cp-chart" class="cp-chart" role="img" aria-label="Monthly Chinese battery and EV imports for ' + c.name + ', in US dollars."></canvas>' +
     '<div class="legend-row"><span class="key"><span class="swatch" style="background:' + ACCENT + '"></span> Batteries</span>' + evKey + "</div>" +
-    '<p class="cp-foot">Chinese clean-tech imports · monthly · Jan 2025 – Apr 2026</p>';
+    '<p class="cp-foot">Chinese clean-tech imports, monthly, ' + shortMonth(CARDS.months[0]) + ' to ' + shortMonth(CARDS.months[CARDS.months.length - 1]) + '</p>';
   panel.hidden = false;
   requestAnimationFrame(() => panel.classList.add("open"));
   redrawPanelChart();
@@ -491,7 +511,12 @@ let hintTimer = null;
 let heroRevealed = false;
 function revealHeroCopy() { if (heroRevealed) return; heroRevealed = true; const c = document.querySelector(".d-hero-copy"); if (c) c.classList.add("in"); }
 function runEntrance() {
-  const target = { center: [14, 49], zoom: 2.75, pitch: 12, essential: true };
+  // On phones the headline fills the lower half, so lift Europe into the top half
+  // and pull back a little, or the country labels run underneath the headline.
+  const narrow = window.innerWidth <= 680;
+  const target = narrow
+    ? { center: [14, 49], zoom: 2.2, pitch: 12, padding: { top: 40, bottom: Math.round(window.innerHeight * 0.5), left: 0, right: 0 }, essential: true }
+    : { center: [14, 49], zoom: 2.75, pitch: 12, essential: true };
   if (REDUCE) { MAP.jumpTo(target); if (MAP.getSource("arcs")) MAP.getSource("arcs").setData(buildArcs()); revealHeroCopy(); return; }
   igniteArcs();
   MAP.flyTo({ ...target, duration: 3000, easing: (t) => 1 - Math.pow(1 - t, 3) });
